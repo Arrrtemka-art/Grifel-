@@ -1,0 +1,2051 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Грифель</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Грифель">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>:root{
+  --bg:#eef0f3;--surf:#ffffff;--surf2:#e4e7eb;--ink:#22262c;--mute:#69717c;--line:#d5d9df;
+  --acc:#f6b90f;--acc-ink:#2b2100;--danger:#c4463c;--stage:#d9dde2;
+  --sh:0 1px 2px rgba(24,28,36,.10),0 8px 24px rgba(24,28,36,.10);
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+  --sans:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+}
+[data-theme=dark]{
+  --bg:#16181b;--surf:#22252a;--surf2:#2d3137;--ink:#e8eaed;--mute:#99a1ac;--line:#363b43;
+  --acc:#f6b90f;--acc-ink:#2b2100;--danger:#ef7b70;--stage:#0e0f11;
+  --sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;position:fixed;inset:0;background:var(--bg);color:var(--ink);
+  font:15px/1.4 var(--sans);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+svg.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#app{position:absolute;inset:0}
+
+/* buttons */
+.btn{height:40px;padding:0 16px;border-radius:10px;background:var(--surf2);font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.primary{background:var(--acc);color:var(--acc-ink)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.ghost{background:none}
+.btn:active,.ib:active{filter:brightness(.92)}
+.ib{width:40px;height:40px;border-radius:10px;display:inline-grid;place-items:center;flex:none;color:var(--ink)}
+.ib:hover{background:var(--surf2)}
+.ib[disabled]{opacity:.3;pointer-events:none}
+
+/* library */
+.lib{position:absolute;inset:0;display:flex}
+.side{width:264px;flex:none;background:var(--surf);border-right:1px solid var(--line);display:flex;flex-direction:column;
+  padding:calc(var(--sat) + 14px) 10px calc(var(--sab) + 10px) calc(var(--sal) + 10px);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 16px;font:700 22px/1 var(--round);letter-spacing:-.01em}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:var(--acc-ink)}
+.brand i svg{width:17px;height:17px;stroke-width:2.2}
+.nav{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ni{display:flex;align-items:center;gap:10px;width:100%;height:42px;padding:0 10px;border-radius:10px;text-align:left;color:var(--ink)}
+.ni span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ni small{color:var(--mute);font-size:13px}
+.ni.on{background:var(--ink);color:var(--surf)}
+.ni.on small{color:inherit;opacity:.7}
+.ni .tw{width:22px;height:22px;display:grid;place-items:center;margin:0 -6px 0 -4px;color:var(--mute);transition:transform .15s}
+.ni .tw.open{transform:rotate(90deg)}
+.ni .tw svg{width:14px;height:14px}
+.ni .dotc{width:12px;height:12px;border-radius:4px;flex:none}
+.navh{display:flex;align-items:center;justify-content:space-between;padding:16px 4px 4px 10px;color:var(--mute);font-size:13px;font-weight:600}
+.navh .ib{width:32px;height:32px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:calc(var(--sat) + 12px) calc(var(--sar) + 16px) 10px 16px}
+.top h1{font:700 26px/1.1 var(--round);margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.01em}
+.search{position:relative;width:220px;max-width:38vw}
+.search input{width:100%;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surf);padding:0 12px 0 36px;outline:0;font-size:16px}
+.search input:focus{border-color:var(--ink)}
+.search svg{position:absolute;left:9px;top:10px;width:20px;height:20px;color:var(--mute)}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px calc(var(--sar) + 16px) calc(var(--sab) + 40px) 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 20px}
+.sect{font-weight:600;color:var(--mute);font-size:13px;margin:6px 2px 10px}
+.ftile{display:flex;align-items:center;gap:10px;height:54px;padding:0 6px 0 14px;border-radius:12px;background:var(--surf);border:1px solid var(--line);text-align:left;font-weight:600}
+.ftile span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:22px}
+/* notebook card: looks like a notebook with a spine */
+.nb{display:block;text-align:left;position:relative}
+.nb .cover{position:relative;aspect-ratio:3/4;border-radius:4px 12px 12px 4px;background:#fff;overflow:hidden;box-shadow:var(--sh);
+  border-left:12px solid var(--c,#444)}
+.nb .cover::after{content:"";position:absolute;inset:0;box-shadow:inset 3px 0 5px -2px rgba(0,0,0,.25);pointer-events:none}
+.nb .cover img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block;-webkit-user-drag:none}
+.nb .cover.land{aspect-ratio:4/3;margin-top:25%}
+.nb .fav{position:absolute;top:8px;right:8px;color:var(--acc)}
+.nb .fav svg{fill:var(--acc);width:18px;height:18px}
+.nb .meta{display:flex;align-items:flex-start;gap:2px;padding:10px 0 0 2px}
+.nb .meta div{flex:1;min-width:0}
+.nb b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nb small{color:var(--mute);font-size:12.5px}
+.nb .ib{width:32px;height:32px;margin:-4px -6px 0 0;color:var(--mute)}
+.empty{max-width:420px;margin:12vh auto 0;text-align:center;color:var(--mute)}
+.empty h3{font:700 22px/1.2 var(--round);color:var(--ink);margin:0 0 8px}
+.empty .btn{margin-top:18px}
+.banner{margin:0 16px 6px;padding:10px 8px 10px 14px;border-radius:12px;background:var(--surf);border:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:14px}
+.banner span{flex:1}
+.menu-btn{display:none}
+.scrim{display:none}
+@media (max-width:760px){
+  .side{position:absolute;top:0;bottom:0;left:0;transform:translateX(-102%);transition:transform .2s;box-shadow:var(--sh)}
+  .lib.nav-open .side{transform:none}
+  .lib.nav-open .scrim{display:block;position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:4}
+  .menu-btn{display:inline-grid}
+  .top h1{font-size:21px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:20px 14px}
+}
+
+/* popover, menu */
+.pop{position:fixed;z-index:60;background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:6px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto}
+.mi{display:flex;align-items:center;gap:12px;width:100%;min-width:210px;height:42px;padding:0 12px;border-radius:9px;text-align:left}
+.mi:hover,.mi:active{background:var(--surf2)}
+.mi span{flex:1}
+.mi.danger{color:var(--danger)}
+.mi svg{width:20px;height:20px}
+.sep{height:1px;background:var(--line);margin:5px 6px}
+.pp{padding:8px;display:flex;flex-direction:column;gap:12px;min-width:230px}
+.pp label{font-size:13px;color:var(--mute);font-weight:600}
+.seg{display:flex;background:var(--surf2);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;height:34px;padding:0 10px;border-radius:8px;font-weight:600;font-size:14px;white-space:nowrap;display:grid;place-items:center}
+.seg button.on{background:var(--surf);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.cgrid{display:grid;grid-template-columns:repeat(6,34px);gap:8px}
+.sw{width:34px;height:34px;border-radius:50%;border:1px solid rgba(128,128,128,.35);position:relative;flex:none}
+.sw.on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2.5px solid var(--ink)}
+.cust{display:flex;align-items:center;gap:10px;font-size:14px}
+.cust input{width:44px;height:34px;border:0;padding:0;background:none}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+
+/* modal */
+.backdrop{position:fixed;inset:0;z-index:50;background:rgba(10,12,16,.42);display:grid;place-items:center;padding:16px}
+.modal{background:var(--surf);border-radius:18px;box-shadow:var(--sh);width:min(420px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;padding:20px}
+.modal.wide{width:min(760px,100%)}
+.modal h2{font:700 20px/1.2 var(--round);margin:0 0 14px}
+.modal-body{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:14px}
+.modal-body p{margin:0;color:var(--mute)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.field{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;outline:0}
+.field:focus{border-color:var(--ink)}
+.row{display:flex;align-items:center;gap:12px}
+.row>span{flex:1}
+.row small{display:block;color:var(--mute);font-size:13px}
+.lbl{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:-6px}
+.switch{width:50px;height:30px;border-radius:15px;background:var(--surf2);position:relative;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.switch.on{background:var(--acc)}
+.switch.on::after{transform:translateX(20px)}
+.tpls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tpl{border-radius:8px;border:2px solid var(--line);overflow:hidden;font-size:12px;text-align:center;padding-bottom:4px}
+.tpl canvas{width:100%;display:block;margin-bottom:4px}
+.tpl.on{border-color:var(--ink)}
+.covers{display:flex;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 24px);transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--surf);
+  padding:11px 16px;border-radius:12px;box-shadow:var(--sh);display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px);font-size:14.5px}
+.toast button{color:var(--acc);font-weight:700}
+.flist{display:flex;flex-direction:column;gap:2px}
+
+/* editor */
+.editor{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--stage)}
+.ebar{display:flex;align-items:center;gap:2px;padding:calc(var(--sat) + 6px) calc(var(--sar) + 8px) 6px calc(var(--sal) + 8px);background:var(--surf);border-bottom:1px solid var(--line);z-index:3}
+.ebar .ttl{flex:1;min-width:40px;text-align:left;font:600 17px/1.2 var(--round);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 6px;border-radius:8px}
+.dock{display:flex;align-items:center;gap:4px;padding:6px calc(var(--sar) + 10px) 6px calc(var(--sal) + 10px);background:var(--surf);border-bottom:1px solid var(--line);overflow-x:auto;z-index:2;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock .grp{display:flex;align-items:center;gap:4px;margin:0 auto}
+.tool{width:44px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;position:relative}
+.tool.on{background:var(--acc);color:var(--acc-ink)}
+.tool.on::after{content:"";position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.55}
+.vsep{width:1px;height:24px;background:var(--line);margin:0 8px;flex:none}
+.dock .sw{width:28px;height:28px;margin:0 3px}
+.dot{width:36px;height:40px;display:grid;place-items:center;flex:none;border-radius:10px}
+.dot i{display:block;border-radius:50%;background:var(--ink)}
+.dot.on{background:var(--surf2)}
+.stage{flex:1;position:relative;overflow:hidden;touch-action:none}
+.stage canvas{position:absolute;left:0;top:0;transform-origin:0 0;touch-action:none}
+.pill{position:absolute;right:calc(var(--sar) + 14px);bottom:calc(var(--sab) + 14px);display:flex;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:3px;z-index:2}
+.pill b{min-width:54px;text-align:center;font:600 14px var(--round);font-variant-numeric:tabular-nums}
+.selbar{position:absolute;z-index:2;display:flex;background:var(--ink);color:var(--surf);border-radius:12px;padding:3px;box-shadow:var(--sh);transform:translate(-50%,-100%)}
+.selbar .ib{color:inherit;width:38px;height:36px}
+.selbar .ib:hover{background:rgba(128,128,128,.3)}
+.textedit{position:absolute;z-index:2;border:1.5px dashed var(--acc);border-radius:4px;background:rgba(255,255,255,.04);outline:0;resize:none;overflow:hidden;padding:0;margin:0;line-height:1.3;transform-origin:0 0;
+  font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;white-space:pre-wrap;overflow-wrap:break-word}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:16px;padding:4px}
+.pth{text-align:center;font-size:13px;color:var(--mute)}
+.pth .im{border-radius:6px;overflow:hidden;border:2px solid var(--line);background:#fff;margin-bottom:5px;position:relative;aspect-ratio:1000/1414}
+.pth .im.land{aspect-ratio:1414/1000}
+.pth .im img{width:100%;height:100%;display:block}
+.pth.on .im{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.pth .ib{position:absolute;right:2px;top:2px;width:30px;height:30px;background:rgba(255,255,255,.85);color:#222;border-radius:8px}
+.ib.rec{color:#fff;background:var(--danger)}
+.recs{min-width:280px}.recs .btn{justify-content:center}
+.rrow{display:flex;align-items:center;gap:4px}.rrow span{flex:1;font-size:14px}.rrow small{display:block;color:var(--mute);font-size:12.5px}
+.pomo{position:absolute;left:calc(var(--sal) + 14px);bottom:calc(var(--sab) + 14px);z-index:2;display:flex;align-items:center;background:var(--surf);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:14px;box-shadow:var(--sh);padding:3px 3px 3px 10px}
+.pomo.rest{border-left-color:#2f8f5b}
+.ptime{font:700 20px/1 var(--round);font-variant-numeric:tabular-nums;text-align:left;padding:4px 10px 4px 0}
+.ptime small{display:block;font:600 11.5px/1.2 var(--sans);color:var(--mute)}
+.deck{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;min-height:96px;border-radius:12px;background:var(--surf);border:1px solid var(--line);border-bottom:4px solid var(--acc)}
+.deck b{font:700 17px/1.2 var(--round)}.deck small{color:var(--mute)}
+.crow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.cq{flex:1;min-width:0;text-align:left;padding:10px 4px;display:flex;flex-direction:column;gap:3px}
+.cq img{max-height:70px;max-width:100%;align-self:flex-start;border-radius:6px;border:1px solid var(--line)}
+.cq span{font-weight:600}.cq small{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field.area{height:84px;padding:10px 12px;resize:none;line-height:1.35}
+.cimg{max-width:100%;max-height:220px;align-self:center;border-radius:8px;border:1px solid var(--line)}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:none}
+.study{display:flex;flex-direction:column;gap:12px;align-items:center}
+.study .prog{color:var(--mute)}
+.study .card{width:100%;min-height:260px;border-radius:16px;background:var(--bg);border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 22px/1.35 var(--round);white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+.study .card.back{background:var(--surf);border-color:var(--acc);border-width:2px}
+.study .card img{max-width:100%;max-height:300px;border-radius:8px}
+.study .card small{font:500 13px var(--sans);color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>'use strict';
+const APP_VERSION = '2.1';
+
+/* ---------- DOM helpers ---------- */
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style' && typeof v === 'object') { for (const p in v) p.startsWith('--') ? e.style.setProperty(p, v[p]) : e.style[p] = v[p]; }
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'src' || k === 'type' || k === 'placeholder' || k === 'title') e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const r2 = v => Math.round(v * 100) / 100;
+
+const ICONS = {
+  link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/>',
+  tape: '<path d="M3 9h18v6H3z"/><path d="M7.5 9l-2 6M12.5 9l-2 6M17.5 9l-2 6"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M9 21h6"/>',
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5"/>',
+  cards: '<rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 7V5a1 1 0 011-1h11a1 1 0 011 1v11a1 1 0 01-1 1h-4"/>',
+  play: '<path d="M7 4.5v15l12-7.5z"/>', pause: '<path d="M8 5v14M16 5v14"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  board: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21l4-4 4 4"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>', fwd: '<path d="M9 5l7 7-7 7"/>', chev: '<path d="M9 6l6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  more: '<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
+  pen: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1zM14 7l3 3"/>',
+  hl: '<path d="M8.5 13.5l6.5-9 5 4.5-8 8zM8.5 13.5L6 17l2.5 2.5L12 17M4 21h8"/>',
+  eraser: '<path d="M3.5 15.5L13 5l7 7-7.5 8H8zM8.5 10l6.5 6.5M8 20h12"/>',
+  lasso: '<path d="M12 4c5 0 9 2.4 9 5.8s-4 5.8-9 5.8-9-2.4-9-5.8S7 4 12 4zM7 14.5c-1.4 1-1.2 3 .6 3.2 1.8.2 2 1.9.4 3.3"/>',
+  shape: '<path d="M4 4h9v9H4z"/><circle cx="16" cy="16" r="4.8"/>',
+  text: '<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>',
+  image: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9.5" r="1.4"/>',
+  undo: '<path d="M8 5L3 10l5 5M3 10h10a5.5 5.5 0 010 11h-2"/>', redo: '<path d="M16 5l5 5-5 5M21 10H11a5.5 5.5 0 000 11h2"/>',
+  pages: '<rect x="4" y="3" width="12" height="15" rx="2"/><path d="M8 21h10a2 2 0 002-2V8"/>',
+  folder: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  book: '<path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM5 18a2 2 0 012-2h12M9 8h6"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', sort: '<path d="M4 7h16M7 12h10M10 17h4"/>',
+  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  share: '<path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>',
+  dup: '<rect x="4" y="4" width="11" height="11" rx="2"/><path d="M9 20h9a2 2 0 002-2V9M14.5 9.5v0"/><path d="M9.5 7v5M7 9.5h5"/>',
+  drop: '<path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/>',
+  move: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2zM10 13h5M13 10.5l2.5 2.5-2.5 2.5"/>',
+  paper: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  hand: '<path d="M8 12V5.5a1.5 1.5 0 013 0V11m0-6.5a1.5 1.5 0 013 0V11m0-5a1.5 1.5 0 013 0v8c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4l-2-3.5a1.5 1.5 0 012.6-1.5L8 14"/>',
+};
+function icon(name) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.innerHTML = ICONS[name] || '';
+  return s;
+}
+const ib = (ic, title, fn, cls) => h('button', { class: 'ib ' + (cls || ''), title, 'aria-label': title, onclick: fn }, icon(ic));
+
+/* ---------- popover / menu / modal / toast ---------- */
+let POP = null;
+function closePop() {
+  if (!POP) return;
+  POP.el.remove(); document.removeEventListener('pointerdown', POP.off, true);
+  const cb = POP.onclose; POP = null; if (cb) cb();
+}
+function popover(anchor, content, onclose) {
+  if (POP && POP.anchor === anchor) { closePop(); return null; }
+  closePop();
+  const el = h('div', { class: 'pop' }, content);
+  document.body.append(el);
+  const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : anchor;
+  const pw = el.offsetWidth, ph = el.offsetHeight;
+  const x = clamp(r.left + r.width / 2 - pw / 2, 8, innerWidth - pw - 8);
+  let y = r.bottom + 8; if (y + ph > innerHeight - 8) y = Math.max(8, r.top - ph - 8);
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  const off = e => { if (!el.contains(e.target) && !(anchor.contains && anchor.contains(e.target))) closePop(); };
+  const me = { el, off, anchor, onclose }; POP = me;
+  setTimeout(() => { if (POP === me) document.addEventListener('pointerdown', off, true); }, 0);
+  return el;
+}
+function menu(anchor, items) {
+  return popover(anchor, items.filter(Boolean).map(it => it === '-' ? h('div', { class: 'sep' }) :
+    h('button', { class: 'mi' + (it.danger ? ' danger' : ''), onclick: () => { closePop(); it.fn(); } },
+      it.icon && icon(it.icon), h('span', null, it.label), it.check && icon('check'))));
+}
+function modal({ title, body, actions = [], wide }) {
+  closePop();
+  const back = h('div', { class: 'backdrop' });
+  const close = () => back.remove();
+  const box = h('div', { class: 'modal' + (wide ? ' wide' : '') },
+    title && h('h2', null, title), h('div', { class: 'modal-body' }, body),
+    actions.length ? h('div', { class: 'modal-actions' }, actions.map(a =>
+      h('button', { class: 'btn ' + (a.kind || ''), onclick: () => { if (a.fn && a.fn() === false) return; close(); } }, a.label))) : null);
+  back.append(box);
+  back.addEventListener('pointerdown', e => { if (e.target === back) close(); });
+  document.body.append(back);
+  return { close, box };
+}
+function askText(title, value, okLabel) {
+  return new Promise(res => {
+    const inp = h('input', { class: 'field', value: value || '', maxlength: 80 });
+    const m = modal({ title, body: inp, actions: [
+      { label: 'Отмена', kind: 'ghost', fn: () => res(null) },
+      { label: okLabel || 'Сохранить', kind: 'primary', fn: () => { const v = inp.value.trim(); if (!v) return false; res(v); } }] });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.trim()) { res(inp.value.trim()); m.close(); } });
+    inp.focus(); inp.select();
+  });
+}
+function confirmDlg(title, text, okLabel, danger) {
+  return new Promise(res => modal({ title, body: h('p', null, text), actions: [
+    { label: 'Отмена', kind: 'ghost', fn: () => res(false) },
+    { label: okLabel, kind: danger ? 'danger' : 'primary', fn: () => res(true) }] }));
+}
+let TOAST = null;
+function toast(msg, act, fn, ms) {
+  if (TOAST) TOAST.remove();
+  const el = TOAST = h('div', { class: 'toast', role: 'status' }, h('span', null, msg),
+    act && h('button', { onclick: () => { el.remove(); fn(); } }, act));
+  document.body.append(el);
+  setTimeout(() => el.remove(), ms || (act ? 8000 : 2600));
+}
+/* Saving a file: share sheet on iPad, download elsewhere. Needs a fresh tap, so we show a button. */
+function offerFile(blob, name, title) {
+  const kb = blob.size / 1024;
+  const size = kb > 1024 ? (kb / 1024).toFixed(1) + ' МБ' : Math.max(1, Math.round(kb)) + ' КБ';
+  modal({ title, body: h('p', null, name + ', ' + size), actions: [
+    { label: 'Закрыть', kind: 'ghost' },
+    { label: 'Сохранить файл', kind: 'primary', fn: () => { saveFile(blob, name); } }] });
+}
+async function saveFile(blob, name) {
+  const f = new File([blob], name, { type: blob.type });
+  const touch = navigator.maxTouchPoints > 1;
+  if (touch && navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = h('a', { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+}
+function pickFile(accept) {
+  return new Promise(res => {
+    const inp = h('input', { type: 'file', accept, style: { display: 'none' } });
+    inp.addEventListener('change', () => { res(inp.files[0] || null); inp.remove(); });
+    document.body.append(inp); inp.click();
+  });
+}
+
+/* ---------- storage ---------- */
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('grifel', 2);
+      r.onupgradeneeded = () => {
+        const d = r.result, has = n => d.objectStoreNames.contains(n);
+        if (!has('folders')) d.createObjectStore('folders', { keyPath: 'id' });
+        if (!has('notebooks')) d.createObjectStore('notebooks', { keyPath: 'id' });
+        if (!has('pages')) d.createObjectStore('pages', { keyPath: 'id' }).createIndex('nb', 'nb');
+        if (!has('kv')) d.createObjectStore('kv');
+        if (!has('files')) d.createObjectStore('files', { keyPath: 'id' });
+      };
+      r.onsuccess = () => { DB.db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  tx(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const t = DB.db.transaction(store, mode); let out;
+      const rq = fn(t.objectStore(store));
+      if (rq) rq.onsuccess = () => { out = rq.result; };
+      t.oncomplete = () => res(out);
+      t.onerror = t.onabort = () => rej(t.error);
+    });
+  },
+  get: (st, k) => DB.tx(st, 'readonly', s => s.get(k)),
+  all: st => DB.tx(st, 'readonly', s => s.getAll()),
+  put: (st, v, k) => DB.tx(st, 'readwrite', s => { k !== undefined ? s.put(v, k) : s.put(v); }),
+  del: (st, k) => DB.tx(st, 'readwrite', s => { s.delete(k); }),
+  byNb: nb => DB.tx('pages', 'readonly', s => s.index('nb').getAll(nb)),
+};
+
+const DEFAULTS = {
+  theme: 'auto', penOnly: false, penSeen: false, sort: 'updated', hintOff: false,
+  tools: {
+    pen: { c: '#1d2024', w: 3.2, pm: 1, colors: ['#1d2024', '#1f5fd1', '#d43a2f', '#1f8a4c', '#8a3fc4'], sizes: [2, 3.2, 6], si: 1 },
+    hl: { c: '#ffd60a', w: 22, colors: ['#ffd60a', '#7ee081', '#ff9ec4', '#7cc7ff', '#ffb35c'], sizes: [14, 22, 34], si: 1 },
+    er: { mode: 'part', w: 26, sizes: [14, 26, 48], si: 1 },
+    shape: { kind: 'line' }, text: { size: 26 },
+    tape: { c: '#e9c46a', w: 34, colors: ['#e9c46a', '#f4a6b8', '#9ad0f5', '#b4e197', '#c9b3ff'], sizes: [22, 34, 52], si: 1 },
+  },
+};
+const S = { folders: [], notebooks: [], decks: [], settings: null, view: 'all', q: '' };
+let saveSetT = 0;
+function saveSettings() { clearTimeout(saveSetT); saveSetT = setTimeout(() => DB.put('kv', S.settings, 'settings').catch(() => {}), 300); }
+function applyTheme() {
+  const t = S.settings.theme;
+  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#22252a' : '#ffffff';
+}
+const fmtDate = t => new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+function plural(n, a, b, c) { const m = n % 100, k = n % 10; return n + ' ' + (m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c); }
+
+/* ---------- pages, paper, strokes ---------- */
+const PW = { p: [1000, 1414], l: [1414, 1000] };
+const psize = pg => pg.sz || PW[pg.o] || PW.p;
+const PAPERS = {
+  white: { name: 'Белая', bg: '#ffffff', ln: 'rgba(70,95,140,.30)', dark: 0 },
+  cream: { name: 'Кремовая', bg: '#fbf5e6', ln: 'rgba(120,95,50,.30)', dark: 0 },
+  dark: { name: 'Тёмная', bg: '#202328', ln: 'rgba(255,255,255,.17)', dark: 1 },
+};
+const TPLS = [['blank', 'Чистый'], ['lined', 'Линейка'], ['grid', 'Клетка'], ['dots', 'Точки'], ['cornell', 'Корнелл']];
+const COVERS = ['#2f3640', '#c4463c', '#e08a1e', '#2f8f5b', '#2a6fdb', '#7a4fc9', '#c44f8e', '#6b7480'];
+
+function drawPaper(c, pg, hair, bg, vis) {
+  const [W, H] = psize(pg), P = PAPERS[pg.paper] || PAPERS.white, t = pg.tpl, lw = Math.max(hair, 1), g = 23.8;
+  if (pg.bg) {
+    c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+    const cv = bg || PDF.cache.get(pg.id);
+    if (cv && cv.width) { c.imageSmoothingQuality = 'high'; c.drawImage(cv, 0, 0, W, H); }
+    return;
+  }
+  if (pg.inf) {
+    const v = vis || [0, 0, W, H]; let s = 47.6; while (s / hair < 18) s *= 2;
+    const r = Math.max(1.7, hair * 1.3);
+    c.fillStyle = P.bg; c.fillRect(0, 0, W, H); c.fillStyle = P.ln; c.beginPath();
+    for (let x = Math.max(s, Math.ceil(v[0] / s) * s); x < Math.min(W, v[2]); x += s)
+      for (let y = Math.max(s, Math.ceil(v[1] / s) * s); y < Math.min(H, v[3]); y += s) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); }
+    c.fill(); return;
+  }
+  c.fillStyle = P.bg; c.fillRect(0, 0, W, H);
+  c.strokeStyle = P.ln; c.fillStyle = P.ln; c.lineWidth = lw;
+  c.beginPath();
+  if (t === 'lined') for (let y = 130; y < H - 30; y += 38) { c.moveTo(0, y); c.lineTo(W, y); }
+  if (t === 'cornell') for (let y = 140; y < H - 260; y += 38) { c.moveTo(W * .28, y); c.lineTo(W, y); }
+  if (t === 'grid') {
+    for (let x = g; x < W - 1; x += g) { c.moveTo(x, 0); c.lineTo(x, H); }
+    for (let y = g; y < H - 1; y += g) { c.moveTo(0, y); c.lineTo(W, y); }
+  }
+  c.stroke();
+  if (t === 'dots') {
+    const r = Math.max(1.4, hair * 1.1); c.beginPath();
+    for (let x = g; x < W - 1; x += g) for (let y = g; y < H - 1; y += g) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 7); }
+    c.fill();
+  }
+  if (t === 'cornell') {
+    c.beginPath(); c.lineWidth = lw * 1.8; const cx = W * .28, sy = H - 260;
+    c.moveTo(cx, 102); c.lineTo(cx, sy); c.moveTo(0, 102); c.lineTo(W, 102); c.moveTo(0, sy); c.lineTo(W, sy); c.stroke();
+  }
+  if (t === 'lined') { c.beginPath(); c.strokeStyle = 'rgba(214,80,80,.42)'; c.moveTo(104, 0); c.lineTo(104, H); c.stroke(); }
+}
+
+/* Stroke: pts = [x,y,p, x,y,p ...]. pm: 0 uniform, 1 soft pressure, 2 strong pressure, 3 = p is an absolute radius. */
+const DENSE = new WeakMap(), PATHS = new WeakMap(), LINES = new WeakMap();
+function rad(it, p) { const b = it.w / 2; return it.pm === 1 ? b * (.5 + p) : it.pm === 2 ? b * (.2 + 1.6 * p) : it.pm === 3 ? p : b; }
+function dense(it) {
+  let d = DENSE.get(it); if (d) return d;
+  const a = it.pts, n = a.length / 3, step = 3; d = [];
+  for (let i = 0; i < n; i++) {
+    const x = a[i * 3], y = a[i * 3 + 1], p = a[i * 3 + 2];
+    if (i) {
+      const X = a[i * 3 - 3], Y = a[i * 3 - 2], P = a[i * 3 - 1];
+      const k = Math.ceil(Math.hypot(x - X, y - Y) / step);
+      if (k > 1) {
+        const i0 = Math.max(0, i - 2), i3 = Math.min(n - 1, i + 1);
+        const x0 = a[i0 * 3], y0 = a[i0 * 3 + 1], x3 = a[i3 * 3], y3 = a[i3 * 3 + 1];
+        for (let j = 1; j < k; j++) {
+          const t = j / k; let px, py;
+          if (it.sh) { px = X + (x - X) * t; py = Y + (y - Y) * t; }
+          else {
+            const t2 = t * t, t3 = t2 * t;
+            px = .5 * (2 * X + (x - x0) * t + (2 * x0 - 5 * X + 4 * x - x3) * t2 + (3 * X - x0 - 3 * x + x3) * t3);
+            py = .5 * (2 * Y + (y - y0) * t + (2 * y0 - 5 * Y + 4 * y - y3) * t2 + (3 * Y - y0 - 3 * y + y3) * t3);
+          }
+          d.push(px, py, rad(it, P + (p - P) * t));
+        }
+      }
+    }
+    d.push(x, y, rad(it, p));
+  }
+  DENSE.set(it, d); return d;
+}
+/* Union of "capsules": each segment is a quad, joints get a circle. All sub-paths wind the same way, so one nonzero fill is clean. */
+function strokePath(it) {
+  let p = PATHS.get(it); if (p) return p;
+  p = new Path2D();
+  const d = dense(it), n = d.length / 3;
+  const circ = i => { const r = d[i * 3 + 2]; p.moveTo(d[i * 3] + r, d[i * 3 + 1]); p.arc(d[i * 3], d[i * 3 + 1], r, 0, 6.2832); };
+  circ(0);
+  let pu = 0, pv = 0, has = false;
+  for (let i = 1; i < n; i++) {
+    const X = d[i * 3 - 3], Y = d[i * 3 - 2], R = d[i * 3 - 1], x = d[i * 3], y = d[i * 3 + 1], r = d[i * 3 + 2];
+    const dx = x - X, dy = y - Y, L = Math.hypot(dx, dy);
+    if (L < 1e-3) continue;
+    const u = dx / L, v = dy / L, nx = -v, ny = u;
+    if (has && pu * u + pv * v < .97) circ(i - 1);
+    p.moveTo(X - nx * R, Y - ny * R); p.lineTo(x - nx * r, y - ny * r); p.lineTo(x + nx * r, y + ny * r); p.lineTo(X + nx * R, Y + ny * R); p.closePath();
+    pu = u; pv = v; has = true;
+  }
+  if (n > 1) circ(n - 1);
+  PATHS.set(it, p); return p;
+}
+const MC = document.createElement('canvas').getContext('2d');
+const FONT = s => s + 'px -apple-system, system-ui, "Segoe UI", Roboto, sans-serif';
+function wrapLines(it) {
+  let l = LINES.get(it); if (l) return l;
+  MC.font = FONT(it.size); l = [];
+  for (const para of it.text.split('\n')) {
+    let cur = '';
+    for (const w of para.split(/(\s+)/)) {
+      if (cur.trim() && MC.measureText(cur + w).width > it.w) { l.push(cur); cur = w.replace(/^\s+/, ''); }
+      else cur += w;
+    }
+    l.push(cur);
+  }
+  LINES.set(it, l); return l;
+}
+function calcBB(it) {
+  if (it.t === 's') {
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const p = it.pts; let m = it.w + 1;
+    for (let i = 0; i < p.length; i += 3) {
+      if (p[i] < a) a = p[i]; if (p[i] > c) c = p[i]; if (p[i + 1] < b) b = p[i + 1]; if (p[i + 1] > d) d = p[i + 1];
+      if (it.pm === 3 && p[i + 2] + 1 > m) m = p[i + 2] + 1;
+    }
+    it.bb = [a - m, b - m, c + m, d + m];
+  } else if (it.t === 't') it.bb = [it.x, it.y, it.x + it.w, it.y + wrapLines(it).length * it.size * 1.3];
+  else it.bb = [it.x, it.y, it.x + it.w, it.y + it.h];
+  return it;
+}
+const IMGS = new Map();
+let onImgLoad = null;
+function getImg(src) {
+  let im = IMGS.get(src);
+  if (!im) { im = new Image(); im.onload = () => { im.ok = 1; if (onImgLoad) onImgLoad(); }; im.src = src; IMGS.set(src, im); }
+  return im;
+}
+function loadImgs(pg) {
+  return Promise.all(pg.items.filter(i => i.t === 'i').map(i => new Promise(res => {
+    const im = getImg(i.src); if (im.ok || im.complete) { im.ok = im.naturalWidth > 0; return res(); }
+    im.addEventListener('load', res); im.addEventListener('error', res);
+  })));
+}
+function drawItem(c, it, dark) {
+  if (it.t === 's') {
+    c.fillStyle = it.c;
+    if (it.tool === 'tape' && it.open) c.globalAlpha = .14;
+    if (it.tool === 'hl') { c.globalAlpha = .4; c.globalCompositeOperation = dark ? 'screen' : 'multiply'; }
+    c.fill(strokePath(it));
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  } else if (it.t === 't') {
+    c.font = FONT(it.size); c.fillStyle = it.c; c.textBaseline = 'top';
+    const ls = wrapLines(it);
+    for (let i = 0; i < ls.length; i++) c.fillText(ls[i], it.x, it.y + i * it.size * 1.3 + it.size * .16);
+  } else {
+    const im = getImg(it.src);
+    if (im.ok) c.drawImage(im, it.x, it.y, it.w, it.h);
+    else { c.fillStyle = 'rgba(128,128,128,.18)'; c.fillRect(it.x, it.y, it.w, it.h); }
+  }
+}
+function renderPage(c, pg, o) {
+  o = o || {};
+  const [W, H] = psize(pg), dark = (PAPERS[pg.paper] || PAPERS.white).dark, v = o.vis;
+  c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+  drawPaper(c, pg, o.hair || 1, o.bg, v);
+  for (const it of pg.items) {
+    if (o.skip && o.skip.has(it.id)) continue;
+    const b = it.bb;
+    if (v && (b[2] < v[0] || b[0] > v[2] || b[3] < v[1] || b[1] > v[3])) continue;
+    drawItem(c, it, dark);
+    if (it.ln) { c.fillStyle = '#2a6fdb'; c.fillRect(b[0], b[3] + 1, b[2] - b[0], Math.max(1.6, (o.hair || 1) * 1.6)); }
+  }
+  c.restore();
+}
+/* Region of a page that goes to thumbnails and export: the whole sheet, or the drawn area of a board. */
+function pbox(pg) {
+  const [W, H] = psize(pg); if (!pg.inf) return [0, 0, W, H];
+  let b = null;
+  for (const it of pg.items) b = b ? [Math.min(b[0], it.bb[0]), Math.min(b[1], it.bb[1]), Math.max(b[2], it.bb[2]), Math.max(b[3], it.bb[3])] : it.bb.slice();
+  if (!b) b = [W / 2 - 500, H / 2 - 350, W / 2 + 500, H / 2 + 350];
+  b = [b[0] - 40, b[1] - 40, b[2] + 40, b[3] + 40];
+  let w = b[2] - b[0], h = b[3] - b[1];
+  if (w < h / 2) { const e = (h / 2 - w) / 2; b[0] -= e; b[2] += e; }
+  if (h < w / 2) { const e = (w / 2 - h) / 2; b[1] -= e; b[3] += e; }
+  return [Math.max(0, b[0]), Math.max(0, b[1]), Math.min(W, b[2]), Math.min(H, b[3])];
+}
+function pageCanvas(pg, wpx, bg) {
+  const b = pbox(pg), W = b[2] - b[0], H = b[3] - b[1], cv = document.createElement('canvas');
+  cv.width = wpx; cv.height = Math.max(1, Math.round(wpx * H / W));
+  const c = cv.getContext('2d'); c.scale(wpx / W, wpx / W); c.translate(-b[0], -b[1]);
+  renderPage(c, pg, { hair: W / wpx, bg, vis: b });
+  return cv;
+}
+const newPage = (nb, o, tpl, paper) => ({ id: uid(), nb, o: o || 'p', tpl: tpl || 'blank', paper: paper || 'white', items: [] });
+
+/* ---------- PDF export (each page as a 2x image) ---------- */
+async function makePDF(pages, onProg) {
+  const enc = new TextEncoder(), parts = [], offs = []; let off = 0;
+  const add = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); off += u.length; };
+  const obj = (n, body) => { offs[n] = off; add(n + ' 0 obj\n'); for (const b of body) add(b); add('\nendobj\n'); };
+  add('%PDF-1.4\n%âãÏÓ\n');
+  const kids = [], n = pages.length;
+  for (let i = 0; i < n; i++) {
+    const pg = pages[i], bx = pbox(pg), W = bx[2] - bx[0], H = bx[3] - bx[1], land = W > H, pw = land ? 841.89 : 595.28, ph = r2(pw * H / W);
+    const cv = await pageCanvasA(pg, land ? 2400 : 1700);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
+    const jpg = new Uint8Array(await blob.arrayBuffer()), a = 3 + i * 3;
+    kids.push(a + ' 0 R');
+    obj(a, ['<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + pw + ' ' + ph + ']/Resources<</XObject<</Im0 ' + (a + 2) + ' 0 R>>>>/Contents ' + (a + 1) + ' 0 R>>']);
+    const cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+    obj(a + 1, ['<</Length ' + cs.length + '>>\nstream\n' + cs + '\nendstream']);
+    obj(a + 2, ['<</Type/XObject/Subtype/Image/Width ' + cv.width + '/Height ' + cv.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + jpg.length + '>>\nstream\n', jpg, '\nendstream']);
+    cv.width = cv.height = 0;
+    if (onProg) onProg(i + 1, n);
+    await new Promise(r => setTimeout(r, 0));
+  }
+  obj(1, ['<</Type/Catalog/Pages 2 0 R>>']);
+  obj(2, ['<</Type/Pages/Count ' + n + '/Kids[' + kids.join(' ') + ']>>']);
+  const total = 3 + n * 3, xo = off;
+  let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+  for (let i = 1; i < total; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  add(x + 'trailer\n<</Size ' + total + '/Root 1 0 R>>\nstartxref\n' + xo + '\n%%EOF');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+/* ---------- geometry ---------- */
+function segDist2(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  let t = l2 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+  const x = ax + dx * t - px, y = ay + dy * t - py; return x * x + y * y;
+}
+function inPoly(x, y, P) {
+  let c = false;
+  for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2)
+    if ((P[i + 1] > y) !== (P[j + 1] > y) && x < (P[j] - P[i]) * (y - P[i + 1]) / (P[j + 1] - P[i + 1]) + P[i]) c = !c;
+  return c;
+}
+function rdp(P, eps) {
+  const keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1;
+  const st = [[0, P.length - 1]];
+  while (st.length) {
+    const [a, b] = st.pop(); let md = 0, mi = -1;
+    for (let i = a + 1; i < b; i++) { const d = segDist2(P[i][0], P[i][1], P[a][0], P[a][1], P[b][0], P[b][1]); if (d > md) { md = d; mi = i; } }
+    if (mi > 0 && md > eps * eps) { keep[mi] = 1; st.push([a, mi], [mi, b]); }
+  }
+  return P.filter((_, i) => keep[i]);
+}
+const flat = P => { const o = []; for (const q of P) o.push(r2(q[0]), r2(q[1]), .5); return o; };
+function shapePts(kind, a, b) {
+  const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x, b.x), y1 = Math.max(a.y, b.y);
+  if (kind === 'rect') return flat([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]);
+  if (kind === 'tri') return flat([[(x0 + x1) / 2, y0], [x1, y1], [x0, y1], [(x0 + x1) / 2, y0]]);
+  if (kind === 'ellipse') {
+    const P = [], cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+    for (let i = 0; i <= 72; i++) { const t = i / 72 * 6.28318; P.push([cx + Math.cos(t) * rx, cy + Math.sin(t) * ry]); }
+    return flat(P);
+  }
+  if (kind === 'arrow') {
+    const an = Math.atan2(b.y - a.y, b.x - a.x), L = Math.min(34, Math.hypot(b.x - a.x, b.y - a.y) * .4);
+    const hx = t => [b.x - Math.cos(an + t) * L, b.y - Math.sin(an + t) * L];
+    return flat([[a.x, a.y], [b.x, b.y], hx(.45), [b.x, b.y], hx(-.45)]);
+  }
+  return flat([[a.x, a.y], [b.x, b.y]]);
+}
+/* Hold-to-snap: turns a rough stroke into a line, polyline, triangle, rectangle or ellipse. Returns flat pts or null. */
+function recognize(a) {
+  const P = []; for (let i = 0; i < a.length; i += 3) P.push([a[i], a[i + 1]]);
+  const n = P.length; if (n < 4) return null;
+  let len = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i < n; i++) {
+    if (i) len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    x0 = Math.min(x0, P[i][0]); x1 = Math.max(x1, P[i][0]); y0 = Math.min(y0, P[i][1]); y1 = Math.max(y1, P[i][1]);
+  }
+  const diag = Math.hypot(x1 - x0, y1 - y0); if (len < 24 || diag < 14) return null;
+  const A = P[0], B = P[n - 1], chord = Math.hypot(B[0] - A[0], B[1] - A[1]);
+  let md = 0; for (const q of P) md = Math.max(md, segDist2(q[0], q[1], A[0], A[1], B[0], B[1]));
+  if (chord > len * .85 && Math.sqrt(md) < Math.max(5, chord * .07)) return flat([A, B]);
+  if (chord < len * .2) {
+    const Q = rdp(P.concat([P[0]]), diag * .075), v = Q.length - 1;
+    if (v === 3) return flat([Q[0], Q[1], Q[2], Q[0]]);
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+    let er = 0, ee = 0;
+    for (const q of P) {
+      er += Math.min(Math.abs(q[0] - x0), Math.abs(q[0] - x1), Math.abs(q[1] - y0), Math.abs(q[1] - y1));
+      ee += Math.abs(Math.hypot((q[0] - cx) / (rx || 1), (q[1] - cy) / (ry || 1)) - 1) * Math.min(rx, ry);
+    }
+    er /= n * diag; ee /= n * diag;
+    if (er < ee && er < .045) return shapePts('rect', { x: x0, y: y0 }, { x: x1, y: y1 });
+    if (ee < .05) return shapePts('ellipse', { x: x0, y: y0 }, { x: x1, y: y1 });
+    if (v === 4) return flat([Q[0], Q[1], Q[2], Q[3], Q[0]]);
+    return null;
+  }
+  const Q = rdp(P, diag * .06);
+  return Q.length >= 3 && Q.length <= 6 ? flat(Q) : null;
+}
+
+/* ---------- editor ---------- */
+const E = { nb: null, tool: 'pen', clip: null };
+const SELC = '#2a6fdb';
+const PALETTE = ['#1d2024', '#4a4f57', '#8a9099', '#c9cdd3', '#ffffff', '#7a4a2b',
+  '#d43a2f', '#e8590c', '#f08c00', '#ffd60a', '#94c11f', '#1f8a4c',
+  '#12a594', '#1c9ad6', '#1f5fd1', '#3b3fbf', '#8a3fc4', '#d6409f',
+  '#ff9ec4', '#ffb35c', '#fff3a3', '#7ee081', '#7cc7ff', '#c9b3ff'];
+const r3 = v => Math.round(v * 1000) / 1000;
+const isDark = () => !!(PAPERS[E.page.paper] || PAPERS.white).dark;
+
+async function openEditor(nb) {
+  const recs = await DB.byNb(nb.id), pmap = new Map(recs.map(p => [p.id, p]));
+  nb.pageIds = nb.pageIds.filter(id => pmap.has(id));
+  if (!nb.pageIds.length) { const p = newPage(nb.id, nb.o, nb.tpl, nb.paper); pmap.set(p.id, p); nb.pageIds = [p.id]; await DB.put('pages', p); }
+  Object.assign(E, { nb, pmap, idx: clamp(nb.last || 0, 0, nb.pageIds.length - 1), view: { s: 1, tx: 0, ty: 0 }, rv: { s: 1, tx: 0, ty: 0 },
+    hist: new Map(), sel: null, dirty: new Set(), nbDirty: false, act: null, txt: null, touches: new Map(), ignored: new Set(), lastPen: 0, heavy: false, raf: 0 });
+  E.base = h('canvas'); E.live = h('canvas');
+  E.bctx = E.base.getContext('2d'); E.lctx = E.live.getContext('2d');
+  E.pillB = h('b', { onclick: pagesDlg });
+  E.pillPrev = ib('back', 'Предыдущая страница', () => goPage(E.idx - 1));
+  E.pillNext = h('button', { class: 'ib', onclick: () => E.idx < E.nb.pageIds.length - 1 ? goPage(E.idx + 1) : addPage() });
+  E.stage = h('div', { class: 'stage' }, E.base, E.live, nb.board ? null : h('div', { class: 'pill' }, E.pillPrev, E.pillB, E.pillNext));
+  E.ttl = h('button', { class: 'ttl', title: 'Переименовать', onclick: renameNb }, nb.title);
+  E.bUndo = ib('undo', 'Отменить', undo); E.bRedo = ib('redo', 'Вернуть', redo);
+  E.dock = h('div', { class: 'dock' });
+  E.el = h('div', { class: 'editor' },
+    h('div', { class: 'ebar' }, ib('back', 'К блокнотам', closeEditor), E.ttl, E.bUndo, E.bRedo,
+      E.bMic = ib('mic', 'Записи звука', ev => audioPop(ev.currentTarget)), !nb.board && ib('pages', 'Страницы', pagesDlg), ib('more', 'Ещё', ev => moreMenu(ev.currentTarget))),
+    E.dock, E.stage);
+  document.getElementById('app').replaceChildren(E.el);
+  const L = E.live;
+  L.addEventListener('pointerdown', onDown); L.addEventListener('pointermove', onMove);
+  L.addEventListener('pointerup', onUp); L.addEventListener('pointercancel', onUp);
+  L.addEventListener('wheel', onWheel, { passive: false });
+  for (const t of ['touchstart', 'touchmove']) L.addEventListener(t, e => e.preventDefault(), { passive: false });
+  L.addEventListener('contextmenu', e => e.preventDefault());
+  onImgLoad = () => { if (E.nb) requestRender(); };
+  renderDock(); edResize(true); goPage(E.idx);
+  E.bgErr = 0; recUI(); if (POMO.show) pomoShow();
+}
+async function closeEditor() {
+  commitText(); closePop(); clearTimeout(E.act && E.act.ht); clearTimeout(E.bgT); recStop(); stopPlay();
+  await flushSave().catch(() => {});
+  E.nb = null; onImgLoad = null;
+  showLibrary();
+}
+function edResize(skip) {
+  const r = E.stage.getBoundingClientRect();
+  E.sx = r.left; E.sy = r.top; E.sw = r.width; E.sh = r.height; E.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for (const cv of [E.base, E.live]) {
+    cv.width = Math.round(E.sw * E.dpr); cv.height = Math.round(E.sh * E.dpr);
+    cv.style.width = E.sw + 'px'; cv.style.height = E.sh + 'px';
+  }
+  if (!skip) { const ch = E.lw !== E.sw; E.lw = E.sw; if (ch) fitView(); else clampView(); render(); }
+  else E.lw = E.sw;
+}
+function fitView() {
+  if (E.page.inf) {
+    const b = pbox(E.page), s = clamp(Math.min(E.sw / (b[2] - b[0]), E.sh / (b[3] - b[1])), .25, 1);
+    E.view = { s, tx: E.sw / 2 - (b[0] + b[2]) / 2 * s, ty: E.sh / 2 - (b[1] + b[3]) / 2 * s }; E.minS = .06; E.maxS = 8; return;
+  }
+  const [W, H] = psize(E.page), pad = E.sw < 700 ? 10 : 26;
+  let s = (E.sw - pad * 2) / W; const sh = (E.sh - pad * 2) / H;
+  if (W > H) s = Math.min(s, sh);
+  s = Math.min(s, 1.5);
+  E.view = { s, tx: (E.sw - W * s) / 2, ty: Math.max(pad, W > H ? (E.sh - H * s) / 2 : pad) };
+  E.minS = Math.min(s, sh) * .6; E.maxS = 8;
+}
+function clampView() {
+  const [W, H] = psize(E.page), v = E.view, m = 70;
+  v.tx = clamp(v.tx, m - W * v.s, E.sw - m); v.ty = clamp(v.ty, m - H * v.s, E.sh - m);
+}
+function goPage(i) {
+  commitText(); E.sel = null; dropSelbar();
+  E.idx = clamp(i, 0, E.nb.pageIds.length - 1); E.page = E.pmap.get(E.nb.pageIds[E.idx]);
+  if (E.nb.last !== E.idx) { E.nb.last = E.idx; E.nbDirty = true; schedSave(); }
+  fitView(); render(); updPill(); updUndo();
+}
+function updPill() {
+  const n = E.nb.pageIds.length;
+  E.pillB.textContent = (E.idx + 1) + ' / ' + n;
+  E.pillPrev.disabled = E.idx === 0;
+  const last = E.idx === n - 1;
+  E.pillNext.replaceChildren(icon(last ? 'plus' : 'fwd'));
+  E.pillNext.title = last ? 'Новая страница' : 'Следующая страница'; E.pillNext.setAttribute('aria-label', E.pillNext.title);
+}
+
+/* ---------- rendering ---------- */
+function pageXf(c) { const d = E.dpr, v = E.view; c.setTransform(d * v.s, 0, 0, d * v.s, d * v.tx, d * v.ty); }
+function render() {
+  E.raf = 0; if (!E.nb) return;
+  const t0 = performance.now(), c = E.bctx, pg = E.page, [W, H] = psize(pg), v = E.view, d = E.dpr;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, E.base.width, E.base.height);
+  pageXf(c);
+  c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowBlur = 14 * d; c.shadowOffsetY = 2 * d;
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
+  let skip = E.sel ? E.sel.ids : null;
+  if (E.txt && !E.txt.isNew) skip = new Set([...(skip || []), E.txt.o.id]);
+  renderPage(c, pg, { skip, hair: 1 / v.s, vis: [-v.tx / v.s, -v.ty / v.s, (E.sw - v.tx) / v.s, (E.sh - v.ty) / v.s] });
+  E.rv = { s: v.s, tx: v.tx, ty: v.ty };
+  if (pg.bg) {
+    const want = Math.min(W * v.s * d, 2800), cv = PDF.cache.get(pg.id);
+    if (!cv || cv.width < want * .9) {
+      clearTimeout(E.bgT);
+      E.bgT = setTimeout(() => { if (!E.nb || E.page !== pg) return;
+        ensureBg(pg, want).then(() => { if (E.nb && E.page === pg) requestRender(); },
+          e => { if (!E.bgErr) { E.bgErr = 1; toast('Не удалось показать страницу PDF: ' + (e && e.message || e), null, null, 6000); } }); }, cv ? 220 : 0);
+    }
+  }
+  E.base.style.transform = E.live.style.transform = '';
+  E.heavy = performance.now() - t0 > 14;
+  if (!(E.act && E.act.type === 'draw')) drawLive();
+  posText();
+}
+function requestRender() { if (!E.raf) E.raf = requestAnimationFrame(render); }
+function viewChanged(final) {
+  clampView();
+  if (E.heavy && !final) {
+    const k = E.view.s / E.rv.s, dx = E.view.tx - E.rv.tx * k, dy = E.view.ty - E.rv.ty * k;
+    E.base.style.transform = E.live.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')';
+    if (E.selbar) E.selbar.style.display = 'none';
+    clearTimeout(E.vt); E.vt = setTimeout(requestRender, 140);
+  } else requestRender();
+}
+function selBox() {
+  const s = E.sel, v = E.view;
+  return { x: (s.bb[0] + s.dx) * v.s + v.tx, y: (s.bb[1] + s.dy) * v.s + v.ty, w: (s.bb[2] - s.bb[0]) * s.sc * v.s, h: (s.bb[3] - s.bb[1]) * s.sc * v.s };
+}
+function drawLive() {
+  const c = E.lctx, d = E.dpr, v = E.view, a = E.act, sel = E.sel;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, E.live.width, E.live.height);
+  E.live.style.opacity = ''; E.live.style.mixBlendMode = '';
+  if (sel) {
+    const [W, H] = psize(E.page), dark = isDark();
+    pageXf(c); c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    c.translate(sel.dx + sel.bb[0], sel.dy + sel.bb[1]); c.scale(sel.sc, sel.sc); c.translate(-sel.bb[0], -sel.bb[1]);
+    for (const it of E.page.items) if (sel.ids.has(it.id)) drawItem(c, it, dark);
+    c.restore();
+    const b = selBox(); c.setTransform(d, 0, 0, d, 0, 0);
+    c.strokeStyle = SELC; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.strokeRect(b.x, b.y, b.w, b.h); c.setLineDash([]);
+    c.beginPath(); c.arc(b.x + b.w, b.y + b.h, 8, 0, 7); c.fillStyle = SELC; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+  }
+  if (a) {
+    if (a.type === 'lasso' && a.poly.length > 2) {
+      pageXf(c); c.beginPath(); c.moveTo(a.poly[0], a.poly[1]);
+      for (let i = 2; i < a.poly.length; i += 2) c.lineTo(a.poly[i], a.poly[i + 1]);
+      c.lineWidth = 1.6 / v.s; c.setLineDash([6 / v.s, 4 / v.s]); c.strokeStyle = SELC; c.stroke(); c.setLineDash([]);
+      c.fillStyle = 'rgba(42,111,219,.07)'; c.fill();
+    }
+    if (a.type === 'shape' && a.pts) { pageXf(c); c.fillStyle = a.c; c.fill(strokePath({ t: 's', w: a.w, pm: 0, sh: 1, pts: a.pts })); }
+    if (a.type === 'erase') {
+      c.setTransform(d, 0, 0, d, 0, 0); c.beginPath(); c.arc(a.last.sx, a.last.sy, S.settings.tools.er.w / 2, 0, 7);
+      c.fillStyle = 'rgba(128,128,128,.18)'; c.fill(); c.strokeStyle = 'rgba(90,96,106,.9)'; c.lineWidth = 1.2; c.stroke();
+    }
+  }
+  posSelbar();
+}
+
+/* ---------- history & saving ---------- */
+function hist() { let x = E.hist.get(E.page.id); if (!x) { x = { u: [], r: [] }; E.hist.set(E.page.id, x); } return x; }
+function pushHist() { const x = hist(); x.u.push(E.page.items); if (x.u.length > 120) x.u.shift(); x.r = []; updUndo(); }
+function updUndo() { const x = hist(); E.bUndo.disabled = !x.u.length; E.bRedo.disabled = !x.r.length; }
+function stepHist(from, to) {
+  commitText(); const x = hist(); if (!x[from].length) return;
+  x[to].push(E.page.items); E.page.items = x[from].pop();
+  E.sel = null; dropSelbar(); markDirty(); updUndo(); requestRender();
+}
+function undo() { stepHist('u', 'r'); }
+function redo() { stepHist('r', 'u'); }
+function commit(items) { pushHist(); E.page.items = items; markDirty(); }
+function markDirty() { E.dirty.add(E.page.id); schedSave(); }
+function schedSave() { clearTimeout(E.saveT); E.saveT = setTimeout(() => flushSave().catch(e => toast('Не удалось сохранить: ' + (e && e.message || e))), 700); }
+async function flushSave() {
+  clearTimeout(E.saveT); if (!E.nb) return;
+  const nb = E.nb, ids = [...E.dirty]; E.dirty.clear();
+  if (!ids.length && !E.nbDirty) return;
+  for (const id of ids) { const pg = E.pmap.get(id); if (pg) await DB.put('pages', pg); }
+  if (ids.length) nb.updated = Date.now();
+  if (ids.includes(nb.pageIds[0]) || !nb.thumb || E.thumbStale) {
+    const p0 = E.pmap.get(nb.pageIds[0]); if (p0) nb.thumb = (await pageCanvasA(p0, 300)).toDataURL('image/jpeg', .72);
+    E.thumbStale = false;
+  }
+  E.nbDirty = false;
+  await DB.put('notebooks', nb);
+}
+async function renameNb() {
+  const v = await askText('Название блокнота', E.nb.title); if (!v) return;
+  E.nb.title = v; E.ttl.textContent = v; E.nbDirty = true; schedSave();
+}
+
+/* ---------- pointer input ---------- */
+function pt(e) { const v = E.view, sx = e.clientX - E.sx, sy = e.clientY - E.sy; return { x: (sx - v.tx) / v.s, y: (sy - v.ty) / v.s, sx, sy }; }
+function capture(e) { try { E.live.setPointerCapture(e.pointerId); } catch (_) {} }
+function onDown(e) {
+  if (E.txt) { commitText(); return; }
+  if (e.pointerType === 'touch') {
+    if ((E.act && E.act.pen) || performance.now() - E.lastPen < 250) { E.ignored.add(e.pointerId); return; }
+    E.touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); capture(e);
+    const n = E.touches.size;
+    if (n === 1) { if (S.settings.penOnly) startPan(e); else startTool(e); }
+    else if (n === 2) { cancelAct(); startPinch(); }
+    else if (n === 3 && E.act && E.act.type === 'pinch') E.act.n = 3;
+    return;
+  }
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (E.act && E.act.id !== undefined && E.act.pen === (e.pointerType === 'pen') && E.touches.size === 0) return;
+  if (e.pointerType === 'pen') {
+    E.lastPen = performance.now();
+    if (!S.settings.penSeen) {
+      S.settings.penSeen = true; S.settings.penOnly = true; saveSettings();
+      toast('Pencil найден: теперь палец двигает страницу, а пишет только перо');
+    }
+    if (E.act) cancelAct(true);
+    for (const id of E.touches.keys()) E.ignored.add(id);
+    E.touches.clear();
+  }
+  capture(e); startTool(e);
+}
+function onMove(e) {
+  if (E.ignored.has(e.pointerId)) return;
+  if (e.pointerType === 'touch') { const t = E.touches.get(e.pointerId); if (!t) return; t.x = e.clientX; t.y = e.clientY; }
+  const a = E.act; if (!a) return;
+  if (a.type === 'pinch') { pinchMove(a); return; }
+  if (a.id !== e.pointerId) return;
+  if (e.pointerType === 'pen') E.lastPen = performance.now();
+  if (a.type === 'pan') { E.view = { s: a.v0.s, tx: a.v0.tx + e.clientX - a.x0, ty: a.v0.ty + e.clientY - a.y0 }; viewChanged(); return; }
+  toolMove(a, e);
+}
+function onUp(e) {
+  if (E.ignored.delete(e.pointerId)) return;
+  if (e.pointerType === 'touch') E.touches.delete(e.pointerId);
+  const a = E.act; if (!a) return;
+  if (a.type === 'pinch') {
+    if (E.touches.size === 0) {
+      const tap = a.moved < 12 && performance.now() - a.t < 400;
+      E.act = null;
+      if (tap) { E.view = a.v0; (a.n === 3 ? redo : undo)(); }
+      viewChanged(true);
+    }
+    return;
+  }
+  if (a.id !== e.pointerId) return;
+  if (e.pointerType === 'pen') E.lastPen = performance.now();
+  if (a.type === 'pan') {
+    const tap = e.type === 'pointerup' && Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 8 && performance.now() - a.t < 500;
+    E.act = null; if (tap) { E.view = a.v0; tapAt(pt(e)); } viewChanged(true); return;
+  }
+  toolEnd(a, e, e.type === 'pointercancel');
+}
+function cancelAct(restore) {
+  const a = E.act; if (!a) return;
+  clearTimeout(a.ht); E.act = null;
+  if (restore && a.v0) E.view = a.v0;
+  if (a.type === 'draw') endLiveStroke();
+  if (E.sel) { E.sel.dx = E.sel.dy = 0; E.sel.sc = 1; }
+  render();
+}
+function startPan(e) { E.act = { type: 'pan', id: e.pointerId, x0: e.clientX, y0: e.clientY, v0: { ...E.view }, t: performance.now() }; }
+function startPinch() {
+  const [p, q] = [...E.touches.values()];
+  E.act = { type: 'pinch', v0: { ...E.view }, mx: (p.x + q.x) / 2 - E.sx, my: (p.y + q.y) / 2 - E.sy, d: Math.max(1, Math.hypot(p.x - q.x, p.y - q.y)), t: performance.now(), moved: 0, n: 2 };
+}
+function pinchMove(a) {
+  const [p, q] = [...E.touches.values()]; if (!q) return;
+  const mx = (p.x + q.x) / 2 - E.sx, my = (p.y + q.y) / 2 - E.sy, d = Math.hypot(p.x - q.x, p.y - q.y);
+  a.moved = Math.max(a.moved, Math.hypot(mx - a.mx, my - a.my), Math.abs(d - a.d));
+  const s = clamp(a.v0.s * d / a.d, E.minS, E.maxS), k = s / a.v0.s;
+  E.view = { s, tx: mx - (a.mx - a.v0.tx) * k, ty: my - (a.my - a.v0.ty) * k };
+  viewChanged();
+}
+function onWheel(e) {
+  e.preventDefault(); const v = E.view;
+  if (e.ctrlKey || e.metaKey) {
+    const s = clamp(v.s * Math.exp(-e.deltaY * .01), E.minS, E.maxS), mx = e.clientX - E.sx, my = e.clientY - E.sy, r = s / v.s;
+    E.view = { s, tx: mx - (mx - v.tx) * r, ty: my - (my - v.ty) * r };
+  } else E.view = { s: v.s, tx: v.tx - e.deltaX, ty: v.ty - e.deltaY };
+  viewChanged();
+}
+
+/* ---------- tools ---------- */
+function startTool(e) {
+  const p = pt(e), tool = E.tool, T = S.settings.tools, pen = e.pointerType === 'pen';
+  const base = { id: e.pointerId, pen, p0: p, last: p, moved: 0 };
+  if (tool !== 'lasso' && E.sel) clearSel();
+  if (tool === 'pen' || tool === 'hl') {
+    const t = T[tool], pr = pen ? (e.pressure || .15) : .5;
+    const a = E.act = { ...base, type: 'draw', tool, c: t.c, w: t.w, pm: tool === 'pen' ? t.pm : 0, pts: [r2(p.x), r2(p.y), r3(pr)], fx: p.x, fy: p.y, fp: pr, hx: p.sx, hy: p.sy };
+    beginLiveStroke(a); const r = rad(a, pr), c = E.lctx; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill();
+    armHold(a);
+  } else if (tool === 'er') { E.act = { ...base, type: 'erase' }; eraseSeg(E.act, p, p); drawLive(); }
+  else if (tool === 'tape') E.act = { ...base, type: 'shape', kind: 'line', tool: 'tape', c: T.tape.c, w: T.tape.w };
+  else if (tool === 'shape') E.act = { ...base, type: 'shape', kind: T.shape.kind, c: T.pen.c, w: T.pen.w };
+  else if (tool === 'text') E.act = { ...base, type: 'tap' };
+  else if (tool === 'lasso') {
+    if (E.sel) {
+      const b = selBox();
+      if (Math.hypot(p.sx - b.x - b.w, p.sy - b.y - b.h) < 26) { E.act = { ...base, type: 'scalesel', b }; drawLive(); return; }
+      if (p.sx > b.x - 8 && p.sx < b.x + b.w + 8 && p.sy > b.y - 8 && p.sy < b.y + b.h + 8) { E.act = { ...base, type: 'movesel' }; drawLive(); return; }
+      clearSel();
+    }
+    E.act = { ...base, type: 'lasso', poly: [p.x, p.y] };
+  }
+}
+function beginLiveStroke(a) {
+  const c = E.lctx, [W, H] = psize(E.page), hl = a.tool === 'hl';
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, E.live.width, E.live.height);
+  E.live.style.opacity = hl ? '.4' : ''; E.live.style.mixBlendMode = hl ? (isDark() ? 'screen' : 'multiply') : '';
+  pageXf(c); c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); c.fillStyle = a.c;
+}
+function endLiveStroke() {
+  const c = E.lctx; c.restore(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, E.live.width, E.live.height);
+  E.live.style.opacity = ''; E.live.style.mixBlendMode = '';
+}
+function armHold(a) {
+  clearTimeout(a.ht);
+  a.ht = setTimeout(() => {
+    if (E.act !== a || a.snap) return;
+    const sh = recognize(a.pts); if (!sh || (a.tool === 'hl' && sh.length !== 6)) return;
+    a.pts = sh; a.sh = 1; a.pm = 0; a.snap = true;
+    const c = E.lctx; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, E.live.width, E.live.height); c.restore();
+    c.fill(strokePath({ t: 's', w: a.w, pm: 0, sh: 1, pts: sh }));
+  }, 600);
+}
+function toolMove(a, e) {
+  const q = pt(e);
+  a.moved = Math.max(a.moved, Math.hypot(q.sx - a.p0.sx, q.sy - a.p0.sy));
+  if (a.type === 'draw') {
+    if (a.snap) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null, list = evs && evs.length ? evs : [e];
+    const c = E.lctx, k = a.tool === 'hl' ? .5 : .72, minD = 1.1 / E.view.s;
+    for (const ev of list) {
+      const w = pt(ev), x = a.fx + (w.x - a.fx) * k, y = a.fy + (w.y - a.fy) * k;
+      const pr = a.pen ? a.fp + ((ev.pressure || a.fp) - a.fp) * .4 : .5;
+      const n = a.pts.length, X = a.pts[n - 3], Y = a.pts[n - 2];
+      a.fx = x; a.fy = y;
+      if (Math.hypot(x - X, y - Y) < minD) continue;
+      liveSeg(c, X, Y, rad(a, a.pts[n - 1]), x, y, rad(a, pr));
+      a.pts.push(r2(x), r2(y), r3(pr)); a.fp = pr;
+    }
+    if (Math.hypot(q.sx - a.hx, q.sy - a.hy) > 5) { a.hx = q.sx; a.hy = q.sy; armHold(a); }
+  } else if (a.type === 'erase') { eraseSeg(a, a.last, q); a.last = q; if (!E.raf) drawLive(); }
+  else if (a.type === 'shape') { a.pts = shapePts(a.kind, a.p0, q); drawLive(); }
+  else if (a.type === 'lasso') { a.poly.push(q.x, q.y); drawLive(); }
+  else if (a.type === 'movesel') { E.sel.dx = q.x - a.p0.x; E.sel.dy = q.y - a.p0.y; drawLive(); }
+  else if (a.type === 'scalesel') { E.sel.sc = clamp(Math.max((q.sx - a.b.x) / a.b.w, (q.sy - a.b.y) / a.b.h), .08, 12); drawLive(); }
+  a.last = q;
+}
+function liveSeg(c, X, Y, R, x, y, r) {
+  const dx = x - X, dy = y - Y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  c.beginPath(); c.moveTo(x + r, y); c.arc(x, y, r, 0, 6.2832);
+  c.moveTo(X - nx * R, Y - ny * R); c.lineTo(x - nx * r, y - ny * r); c.lineTo(x + nx * r, y + ny * r); c.lineTo(X + nx * R, Y + ny * R); c.closePath();
+  c.fill();
+}
+function toolEnd(a, e, cancelled) {
+  clearTimeout(a.ht); E.act = null;
+  const q = pt(e), T = S.settings.tools;
+  if (a.type === 'draw') {
+    endLiveStroke();
+    if (cancelled) return;
+    if (!a.snap) { const n = a.pts.length; if (Math.hypot(q.x - a.pts[n - 3], q.y - a.pts[n - 2]) > .4 / E.view.s) a.pts.push(r2(q.x), r2(q.y), a.pts[n - 1]); }
+    const it = { id: uid(), t: 's', tool: a.tool, c: a.c, w: a.w, pm: a.pm, pts: a.pts }; if (a.sh) it.sh = 1;
+    addItem(calcBB(it));
+  } else if (a.type === 'shape') {
+    if (!cancelled && a.pts && a.moved > 6) addItem(calcBB({ id: uid(), t: 's', tool: a.tool || 'pen', c: a.c, w: a.w, pm: 0, sh: 1, pts: a.pts }));
+    else if (!cancelled && a.tool === 'tape' && a.moved <= 6) toggleTape(a.p0);
+    drawLive();
+  } else if (a.type === 'erase') drawLive();
+  else if (a.type === 'tap') { if (!cancelled && a.moved < 10) openText(hitItem(a.p0, 't'), a.p0.x, a.p0.y); }
+  else if (a.type === 'movesel' || a.type === 'scalesel') { if (cancelled) { E.sel.dx = E.sel.dy = 0; E.sel.sc = 1; drawLive(); } else commitSelXf(); }
+  else if (a.type === 'lasso') {
+    if (cancelled) return drawLive();
+    const ids = new Set();
+    if (a.moved < 8) { const it = hitItem(a.p0); if (it) ids.add(it.id); else tapAt(a.p0, true); }
+    else for (const it of E.page.items) {
+      if (it.t === 's') { let k = 0; const p = it.pts; for (let i = 0; i < p.length; i += 3) if (inPoly(p[i], p[i + 1], a.poly)) k++; if (k / (p.length / 3) > .6) ids.add(it.id); }
+      else if (inPoly((it.bb[0] + it.bb[2]) / 2, (it.bb[1] + it.bb[3]) / 2, a.poly)) ids.add(it.id);
+    }
+    if (ids.size) setSel(ids); else drawLive();
+  }
+}
+/* Adds one item and paints it straight onto the base canvas (no full redraw). */
+function addItem(it) {
+  const [PW_, PH_] = psize(E.page);
+  if (it.bb[2] < 0 || it.bb[0] > PW_ || it.bb[3] < 0 || it.bb[1] > PH_) return;
+  stamp(it);
+  commit([...E.page.items, it]);
+  const c = E.bctx, [W, H] = psize(E.page);
+  pageXf(c); c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); drawItem(c, it, isDark()); c.restore();
+}
+function eraseSeg(a, p, q) {
+  const T = S.settings.tools.er, R = T.w / 2 / E.view.s, whole = T.mode === 'stroke';
+  const x0 = Math.min(p.x, q.x) - R, x1 = Math.max(p.x, q.x) + R, y0 = Math.min(p.y, q.y) - R, y1 = Math.max(p.y, q.y) + R;
+  const res = []; let ch = false;
+  for (const it of E.page.items) {
+    const b = it.bb;
+    if (it.t !== 's' || b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) { res.push(it); continue; }
+    const d = dense(it), n = d.length / 3; let hit = null;
+    for (let i = 0; i < n; i++) {
+      const rr = R + d[i * 3 + 2];
+      if (segDist2(d[i * 3], d[i * 3 + 1], p.x, p.y, q.x, q.y) <= rr * rr) { if (whole) { hit = true; break; } (hit || (hit = new Uint8Array(n)))[i] = 1; }
+    }
+    if (!hit) { res.push(it); continue; }
+    ch = true; if (whole) continue;
+    let run = [];
+    const flush = () => { if (run.length >= 6) res.push(calcBB({ ...(it.a ? { a: it.a } : null), ...(it.ln ? { ln: it.ln } : null), id: uid(), t: 's', tool: it.tool, c: it.c, w: it.w, pm: 3, sh: 1, pts: run })); run = []; };
+    for (let i = 0; i < n; i++) { if (hit[i]) flush(); else run.push(r2(d[i * 3]), r2(d[i * 3 + 1]), r2(d[i * 3 + 2])); }
+    flush();
+  }
+  if (!ch) return;
+  if (!a.hist) { pushHist(); a.hist = 1; }
+  E.page.items = res; markDirty(); requestRender();
+}
+function hitItem(p, type) {
+  const m = 9 / E.view.s, its = E.page.items;
+  for (let i = its.length - 1; i >= 0; i--) {
+    const it = its[i], b = it.bb;
+    if (type && it.t !== type) continue;
+    if (p.x < b[0] - m || p.x > b[2] + m || p.y < b[1] - m || p.y > b[3] + m) continue;
+    if (it.t !== 's') return it;
+    const d = dense(it);
+    for (let j = 0; j < d.length; j += 3) { const r = d[j + 2] + m; if ((d[j] - p.x) ** 2 + (d[j + 1] - p.y) ** 2 <= r * r) return it; }
+  }
+  return null;
+}
+
+/* ---------- selection ---------- */
+function setSel(ids) {
+  const bb = [1e9, 1e9, -1e9, -1e9]; let n = 0;
+  for (const it of E.page.items) if (ids.has(it.id)) { n++; bb[0] = Math.min(bb[0], it.bb[0]); bb[1] = Math.min(bb[1], it.bb[1]); bb[2] = Math.max(bb[2], it.bb[2]); bb[3] = Math.max(bb[3], it.bb[3]); }
+  if (!n) return clearSel();
+  E.sel = { ids, bb, dx: 0, dy: 0, sc: 1 };
+  dropSelbar();
+  const one = n === 1 && E.page.items.find(i => ids.has(i.id));
+  E.selbar = h('div', { class: 'selbar' },
+    one && one.t === 't' && ib('pen', 'Изменить текст', () => { const it = one; clearSel(); openText(it); }),
+    ib('copy', 'Копировать', () => { E.clip = selItems(); toast('Скопировано. Вставить: лассо или меню «Ещё»'); }),
+    ib('dup', 'Дублировать', () => pasteItems(selItems(), 26)),
+    ib('drop', 'Цвет', ev => popover(ev.currentTarget, colorGrid(null, recolorSel))),
+    selRec() && ib('play', 'Слушать этот момент', () => { const x = selRec(); if (x) playRec(x.r, x.t); }),
+    selLn() && ib('fwd', 'Перейти по ссылке', () => followLink(selLn())),
+    !E.nb.board && ib('link', 'Ссылка', linkDlg),
+    ib('cards', 'Сделать карточку', selToCard),
+    ib('trash', 'Удалить', delSel));
+  E.stage.append(E.selbar);
+  render();
+}
+const selItems = () => E.page.items.filter(i => E.sel.ids.has(i.id));
+function dropSelbar() { if (E.selbar) { E.selbar.remove(); E.selbar = null; } }
+function clearSel() { if (!E.sel) return; E.sel = null; dropSelbar(); render(); }
+function posSelbar() {
+  const el = E.selbar; if (!el || !E.sel) return;
+  const a = E.act;
+  if (a && (a.type === 'movesel' || a.type === 'scalesel')) { el.style.display = 'none'; return; }
+  const b = selBox(); el.style.display = '';
+  const hw = el.offsetWidth / 2 + 6;
+  el.style.left = clamp(b.x + b.w / 2, hw, Math.max(hw, E.sw - hw)) + 'px';
+  el.style.top = (b.y > 60 ? b.y - 10 : Math.min(E.sh - 10, b.y + b.h + 58)) + 'px';
+}
+function xfItem(it, fx, fy, k) {
+  if (it.t === 's') {
+    const p = it.pts, q = new Array(p.length);
+    for (let i = 0; i < p.length; i += 3) { q[i] = fx(p[i]); q[i + 1] = fy(p[i + 1]); q[i + 2] = it.pm === 3 ? r2(p[i + 2] * k) : p[i + 2]; }
+    return calcBB({ ...it, pts: q, w: it.w * k });
+  }
+  if (it.t === 't') return calcBB({ ...it, x: fx(it.x), y: fy(it.y), w: it.w * k, size: it.size * k });
+  return calcBB({ ...it, x: fx(it.x), y: fy(it.y), w: it.w * k, h: it.h * k });
+}
+function commitSelXf() {
+  const s = E.sel; if (!s) return;
+  if (!s.dx && !s.dy && s.sc === 1) return drawLive();
+  const ox = s.bb[0], oy = s.bb[1], k = s.sc, fx = x => r2(ox + (x - ox) * k + s.dx), fy = y => r2(oy + (y - oy) * k + s.dy);
+  commit(E.page.items.map(it => s.ids.has(it.id) ? xfItem(it, fx, fy, k) : it));
+  setSel(s.ids);
+}
+function delSel() { const ids = E.sel.ids; E.sel = null; dropSelbar(); commit(E.page.items.filter(i => !ids.has(i.id))); render(); }
+function recolorSel(c) { const ids = E.sel.ids; commit(E.page.items.map(i => ids.has(i.id) && i.t !== 'i' ? { ...i, c } : i)); closePop(); render(); }
+function pasteItems(src, off) {
+  if (!src || !src.length) return;
+  let dx = off || 0, dy = off || 0;
+  if (!off) {
+    const bb = [1e9, 1e9, -1e9, -1e9]; for (const it of src) { bb[0] = Math.min(bb[0], it.bb[0]); bb[1] = Math.min(bb[1], it.bb[1]); bb[2] = Math.max(bb[2], it.bb[2]); bb[3] = Math.max(bb[3], it.bb[3]); }
+    const v = E.view, [W, H] = psize(E.page);
+    dx = clamp((E.sw / 2 - v.tx) / v.s, 60, W - 60) - (bb[0] + bb[2]) / 2; dy = clamp((E.sh / 2 - v.ty) / v.s, 60, H - 60) - (bb[1] + bb[3]) / 2;
+  }
+  const cl = src.map(it => ({ ...xfItem(it, x => r2(x + dx), y => r2(y + dy), 1), id: uid() }));
+  E.sel = null; commit([...E.page.items, ...cl]);
+  E.tool = 'lasso'; renderDock(); setSel(new Set(cl.map(i => i.id)));
+}
+
+/* ---------- text ---------- */
+function openText(it, x, y) {
+  commitText();
+  const T = S.settings.tools, isNew = !it, [W] = psize(E.page);
+  const o = it || { id: uid(), t: 't', x: r2(x), y: r2(y - T.text.size * .6), w: Math.max(180, Math.min(640, W - x - 30)), text: '', size: T.text.size, c: T.pen.c };
+  const ta = h('textarea', { class: 'textedit', value: o.text, spellcheck: 'false', rows: 1 });
+  ta.style.width = o.w + 'px'; ta.style.fontSize = o.size + 'px'; ta.style.color = o.c; ta.style.caretColor = SELC;
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.max(o.size * 1.3, ta.scrollHeight) + 'px'; };
+  ta.addEventListener('input', grow);
+  E.txt = { o, ta, isNew }; E.stage.append(ta);
+  if (!isNew) render(); else posText();
+  grow(); ta.focus();
+}
+function posText() {
+  const t = E.txt; if (!t) return; const v = E.view;
+  t.ta.style.left = (t.o.x * v.s + v.tx) + 'px'; t.ta.style.top = (t.o.y * v.s + v.ty) + 'px'; t.ta.style.transform = 'scale(' + v.s + ')';
+}
+function commitText() {
+  const t = E.txt; if (!t) return; E.txt = null;
+  const text = t.ta.value.replace(/\s+$/, ''); t.ta.remove();
+  const items = E.page.items;
+  if (t.isNew) { if (text) commit([...items, stamp(calcBB({ ...t.o, text }))]); }
+  else if (text !== t.o.text) commit(text ? items.map(i => i.id === t.o.id ? calcBB({ ...t.o, text }) : i) : items.filter(i => i.id !== t.o.id));
+  render();
+}
+
+/* ---------- dock ---------- */
+function renderDock() {
+  const T = S.settings.tools, t = E.tool;
+  const tb = (id, ic, title) => h('button', { class: 'tool' + (t === id ? ' on' : ''), title, 'aria-label': title, 'data-tool': id, onclick: ev => pickTool(id, ev.currentTarget) }, icon(ic));
+  const g = [tb('pen', 'pen', 'Ручка'), tb('hl', 'hl', 'Маркер'), tb('er', 'eraser', 'Ластик'), tb('lasso', 'lasso', 'Лассо'), tb('shape', 'shape', 'Фигуры'), tb('text', 'text', 'Текст'), tb('tape', 'tape', 'Лента для запоминания'),
+    h('button', { class: 'tool', title: 'Вставить изображение', 'aria-label': 'Вставить изображение', onclick: addImage }, icon('image'))];
+  const ct = t === 'tape' ? 'tape' : t === 'hl' ? 'hl' : (t === 'pen' || t === 'shape' || t === 'text') ? 'pen' : null;
+  if (ct) {
+    g.push(h('div', { class: 'vsep' }));
+    T[ct].colors.forEach((c, i) => g.push(h('button', { class: 'sw' + (c === T[ct].c ? ' on' : ''), style: { background: c }, 'aria-label': 'Цвет ' + (i + 1), onclick: ev => pickColor(ct, i, ev.currentTarget) })));
+  }
+  const st = t === 'tape' ? 'tape' : t === 'hl' ? 'hl' : t === 'er' ? 'er' : (t === 'pen' || t === 'shape') ? 'pen' : null;
+  if (st) {
+    g.push(h('div', { class: 'vsep' }));
+    T[st].sizes.forEach((w, i) => {
+      const px = st === 'pen' ? clamp(3 + w * 1.7, 4, 24) : clamp(5 + w * .36, 7, 26);
+      g.push(h('button', { class: 'dot' + (T[st].si === i ? ' on' : ''), 'aria-label': 'Толщина ' + (i + 1), onclick: ev => pickSize(st, i, ev.currentTarget) }, h('i', { style: { width: px + 'px', height: px + 'px' } })));
+    });
+  }
+  E.dock.replaceChildren(h('div', { class: 'grp' }, g));
+}
+function pickTool(id, el) {
+  if (E.tool !== id) { commitText(); closePop(); if (E.sel && id !== 'lasso') clearSel(); E.tool = id; renderDock(); return; }
+  const T = S.settings.tools;
+  const seg = (opts, cur, set) => { const s = h('div', { class: 'seg' }); const draw = () => s.replaceChildren(...opts.map(([v, l]) => h('button', { class: v === cur ? 'on' : '', onclick: () => { cur = v; set(v); saveSettings(); draw(); } }, l))); draw(); return s; };
+  if (id === 'pen') popover(el, h('div', { class: 'pp' }, h('label', null, 'Нажим'),
+    seg([[0, 'Ровная'], [1, 'Ручка'], [2, 'Перо']], T.pen.pm, v => T.pen.pm = v),
+    h('p', { style: { margin: 0, fontSize: '13px', color: 'var(--mute)', maxWidth: '250px' } }, 'Задержите перо в конце линии, и она станет ровной фигурой.')));
+  else if (id === 'er') popover(el, h('div', { class: 'pp' }, seg([['part', 'Точный'], ['stroke', 'Целый штрих']], T.er.mode, v => T.er.mode = v),
+    h('button', { class: 'mi danger', onclick: () => { closePop(); clearPage(); } }, icon('trash'), h('span', null, 'Очистить страницу'))));
+  else if (id === 'shape') menu(el, [['line', 'Линия'], ['arrow', 'Стрелка'], ['rect', 'Прямоугольник'], ['ellipse', 'Эллипс'], ['tri', 'Треугольник']].map(([k, l]) => ({ label: l, check: T.shape.kind === k, fn: () => { T.shape.kind = k; saveSettings(); } })));
+  else if (id === 'text') {
+    const lab = h('label', null, 'Размер текста: ' + T.text.size);
+    popover(el, h('div', { class: 'pp' }, lab, h('input', { type: 'range', min: 14, max: 72, step: 1, value: T.text.size, oninput: ev => { T.text.size = +ev.target.value; lab.textContent = 'Размер текста: ' + T.text.size; saveSettings(); } })));
+  } else if (id === 'tape') menu(el, [{ label: 'Открыть все ленты', fn: () => setTapes(1) }, { label: 'Закрыть все ленты', fn: () => setTapes(0) }]);
+  else if (id === 'lasso') menu(el, [
+    E.clip && { label: 'Вставить', icon: 'copy', fn: () => pasteItems(E.clip) },
+    { label: 'Выбрать всё', icon: 'check', fn: () => { if (E.page.items.length) setSel(new Set(E.page.items.map(i => i.id))); } }]);
+}
+function colorGrid(cur, fn) {
+  return h('div', { class: 'pp' }, h('div', { class: 'cgrid' }, PALETTE.map(c => h('button', { class: 'sw' + (c === cur ? ' on' : ''), style: { background: c }, 'aria-label': c, onclick: () => fn(c) }))),
+    h('label', { class: 'cust' }, h('input', { type: 'color', value: cur || '#1d2024', onchange: ev => fn(ev.target.value) }), 'Свой цвет'));
+}
+function pickColor(ct, i, el) {
+  const t = S.settings.tools[ct];
+  if (t.c !== t.colors[i]) { t.c = t.colors[i]; saveSettings(); renderDock(); return; }
+  popover(el, colorGrid(t.c, c => { t.colors[i] = c; t.c = c; saveSettings(); closePop(); renderDock(); }));
+}
+function pickSize(st, i, el) {
+  const t = S.settings.tools[st];
+  if (t.si !== i) { t.si = i; t.w = t.sizes[i]; saveSettings(); renderDock(); return; }
+  const [mn, mx, stp] = st === 'pen' ? [.8, 18, .2] : st === 'hl' ? [8, 64, 1] : [8, 96, 1];
+  const lab = h('label', null, 'Толщина: ' + t.w);
+  popover(el, h('div', { class: 'pp' }, lab, h('input', { type: 'range', min: mn, max: mx, step: stp, value: t.w, oninput: ev => { t.w = t.sizes[i] = +ev.target.value; lab.textContent = 'Толщина: ' + t.w; saveSettings(); }, onchange: () => { closePop(); renderDock(); } })));
+}
+function addImage() {
+  pickFile('image/*').then(f => {
+    if (!f) return;
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onerror = () => toast('Не удалось открыть изображение');
+    im.onload = () => {
+      const k = Math.min(1, 1500 / Math.max(im.naturalWidth, im.naturalHeight)), cv = h('canvas'), png = f.type === 'image/png';
+      cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+      const c = cv.getContext('2d'); if (!png) { c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); }
+      c.drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      const src = cv.toDataURL(png ? 'image/png' : 'image/jpeg', .86), [W, H] = psize(E.page), v = E.view;
+      const w = Math.min(W * .6, cv.width), hh = w * cv.height / cv.width;
+      const cx = clamp((E.sw / 2 - v.tx) / v.s, w / 2, Math.max(w / 2, W - w / 2)), cy = clamp((E.sh / 2 - v.ty) / v.s, hh / 2, Math.max(hh / 2, H - hh / 2));
+      const it = calcBB({ id: uid(), t: 'i', x: r2(cx - w / 2), y: r2(cy - hh / 2), w: r2(w), h: r2(hh), src });
+      commitText(); E.sel = null; commit([...E.page.items, it]);
+      E.tool = 'lasso'; renderDock(); setSel(new Set([it.id]));
+    };
+    im.src = url;
+  });
+}
+function clearPage() {
+  if (!E.page.items.length) return;
+  commitText(); E.sel = null; dropSelbar(); commit([]); render();
+  toast('Страница очищена', 'Отменить', undo);
+}
+
+/* ---------- pages, paper, export ---------- */
+function addPage() {
+  const cur = E.page, p = newPage(E.nb.id, cur.o, cur.tpl, cur.paper); if (cur.sz) p.sz = cur.sz;
+  E.pmap.set(p.id, p); E.nb.pageIds.splice(E.idx + 1, 0, p.id);
+  E.dirty.add(p.id); E.nbDirty = true; goPage(E.idx + 1); schedSave();
+}
+function pagesDlg() {
+  commitText();
+  const grid = h('div', { class: 'pgrid' }); let token = 0;
+  const m = modal({ title: 'Страницы', wide: true, body: grid, actions: [
+    { label: 'Добавить страницу', fn: () => { addPage(); draw(); return false; } }, { label: 'Готово', kind: 'primary' }] });
+  const reorder = (i, d) => { const ids = E.nb.pageIds, j = i + d; if (j < 0 || j >= ids.length) return; const cur = ids[E.idx]; [ids[i], ids[j]] = [ids[j], ids[i]]; E.idx = ids.indexOf(cur); E.nbDirty = E.thumbStale = true; schedSave(); updPill(); draw(); };
+  const dup = i => { const src = E.pmap.get(E.nb.pageIds[i]), p = { ...src, id: uid(), items: src.items.slice() }; E.pmap.set(p.id, p); E.nb.pageIds.splice(i + 1, 0, p.id); E.dirty.add(p.id); E.nbDirty = true; schedSave(); updPill(); draw(); };
+  const del = async i => {
+    const ids = E.nb.pageIds;
+    if (ids.length === 1) { goPage(0); clearPage(); return draw(); }
+    if (!await confirmDlg('Удалить страницу ' + (i + 1) + '?', 'Её нельзя будет вернуть.', 'Удалить', true)) return;
+    const [id] = ids.splice(i, 1); E.pmap.delete(id); E.dirty.delete(id); E.hist.delete(id); DB.del('pages', id);
+    E.nbDirty = E.thumbStale = true; schedSave();
+    goPage(E.idx > i ? E.idx - 1 : Math.min(E.idx, ids.length - 1)); draw();
+  };
+  async function draw() {
+    const my = ++token, jobs = [];
+    grid.replaceChildren(...E.nb.pageIds.map((id, i) => {
+      const pg = E.pmap.get(id), img = h('img', { alt: '' }); jobs.push([pg, img]);
+      return h('div', { class: 'pth' + (i === E.idx ? ' on' : '') },
+        h('div', { class: 'im', style: { aspectRatio: psize(pg)[0] + '/' + psize(pg)[1] }, onclick: () => { m.close(); goPage(i); } }, img,
+          h('button', { class: 'ib', 'aria-label': 'Действия со страницей', onclick: ev => { ev.stopPropagation(); menu(ev.currentTarget, [
+            { label: 'Дублировать', icon: 'dup', fn: () => dup(i) }, { label: 'Сдвинуть назад', icon: 'back', fn: () => reorder(i, -1) },
+            { label: 'Сдвинуть вперёд', icon: 'fwd', fn: () => reorder(i, 1) }, '-', { label: 'Удалить', icon: 'trash', danger: true, fn: () => del(i) }]); } }, icon('more'))),
+        String(i + 1));
+    }));
+    for (const [pg, img] of jobs) { if (my !== token || !img.isConnected) return; const cv = await pageCanvasA(pg, 220); if (my !== token) return; img.src = cv.toDataURL('image/jpeg', .7); await new Promise(r => setTimeout(r, 0)); }
+  }
+  draw();
+}
+function paperPicker(st) {
+  const tp = h('div', { class: 'tpls' }), pp = h('div', { class: 'seg' });
+  const draw = () => {
+    tp.replaceChildren(...TPLS.map(([k, l]) => {
+      const cv = h('canvas'); cv.width = 120; cv.height = 150; const c = cv.getContext('2d'); c.scale(.3, .3);
+      drawPaper(c, { o: 'p', tpl: k, paper: st.paper }, 3.3);
+      return h('button', { class: 'tpl' + (st.tpl === k ? ' on' : ''), onclick: () => { st.tpl = k; draw(); } }, cv, l);
+    }));
+    pp.replaceChildren(...Object.entries(PAPERS).map(([k, p]) => h('button', { class: st.paper === k ? 'on' : '', onclick: () => { st.paper = k; draw(); } }, p.name)));
+  };
+  draw();
+  return [h('div', { class: 'lbl' }, 'Шаблон'), tp, h('div', { class: 'lbl' }, 'Бумага'), pp];
+}
+function paperDlg() {
+  const st = { tpl: E.page.tpl, paper: E.page.paper };
+  const apply = all => {
+    for (const id of all ? E.nb.pageIds : [E.page.id]) { const p = E.pmap.get(id); p.tpl = st.tpl; p.paper = st.paper; E.dirty.add(id); }
+    if (all) { E.nb.tpl = st.tpl; E.nb.paper = st.paper; }
+    E.nbDirty = E.thumbStale = true; schedSave(); render();
+  };
+  modal({ title: 'Бумага и шаблон', body: paperPicker(st), actions: [
+    { label: 'Отмена', kind: 'ghost' }, { label: 'Все страницы', fn: () => apply(true) }, { label: 'Эта страница', kind: 'primary', fn: () => apply(false) }] });
+}
+const safeName = s => s.replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || 'Блокнот';
+async function exportPDF(nb, pmap) {
+  toast('Готовлю PDF…', null, null, 60000);
+  try {
+    const blob = await makePDF(nb.pageIds.map(id => pmap.get(id)).filter(Boolean), (i, n) => toast('Страница ' + i + ' из ' + n, null, null, 60000));
+    if (TOAST) TOAST.remove();
+    offerFile(blob, safeName(nb.title) + '.pdf', 'PDF готов');
+  } catch (e) { toast('Не удалось собрать PDF: ' + (e && e.message || e)); }
+}
+function moreMenu(el) {
+  menu(el, [
+    { label: 'Бумага и шаблон', icon: 'paper', fn: () => (E.page.bg || E.page.inf) ? toast('У этой страницы фон не меняется') : paperDlg() },
+    !E.nb.board && { label: 'Оглавление', icon: 'list', fn: outlineDlg },
+    { label: 'Таймер Pomodoro', icon: 'timer', fn: pomoShow },
+    { label: 'Вписать страницу', icon: 'fit', fn: () => { fitView(); render(); } },
+    E.clip && { label: 'Вставить', icon: 'copy', fn: () => pasteItems(E.clip) },
+    { label: 'Писать только пером', icon: 'hand', check: S.settings.penOnly, fn: () => { S.settings.penOnly = !S.settings.penOnly; S.settings.penSeen = true; saveSettings(); toast(S.settings.penOnly ? 'Палец двигает страницу, пишет только перо' : 'Палец тоже пишет. Двигать страницу: двумя пальцами'); } },
+    '-',
+    { label: 'Экспорт в PDF', icon: 'share', fn: () => { commitText(); exportPDF(E.nb, E.pmap); } },
+    { label: 'Страница как картинка', icon: 'image', fn: async () => { commitText(); (await pageCanvasA(E.page, 2000)).toBlob(b => offerFile(b, safeName(E.nb.title) + ' стр ' + (E.idx + 1) + '.png', 'Картинка готова'), 'image/png'); } },
+    '-',
+    { label: 'Очистить страницу', icon: 'trash', danger: true, fn: clearPage }]);
+}
+addEventListener('resize', () => { if (E.nb) edResize(); });
+addEventListener('keydown', e => {
+  if (!E.nb || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? redo : undo)(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && E.sel) { e.preventDefault(); delSel(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && E.nb) { commitText(); flushSave().catch(() => {}); } });
+addEventListener('pagehide', () => { if (E.nb) flushSave().catch(() => {}); });
+
+/* ---------- PDF pages (rendered on demand by pdf.js, kept sharp when zooming) ---------- */
+const PDF = { lib: null, docs: new Map(), cache: new Map(), jobs: new Map() };
+const PDF_OPTS = { standardFontDataUrl: './', wasmUrl: './' };
+async function pdfLib() {
+  if (!PDF.lib) { const m = await import('./pdf.min.mjs'); m.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs'; PDF.lib = m; }
+  return PDF.lib;
+}
+function pdfDoc(fid) {
+  let p = PDF.docs.get(fid);
+  if (!p) {
+    p = (async () => {
+      const lib = await pdfLib(), f = await DB.get('files', fid);
+      if (!f) throw new Error('файл PDF не найден');
+      return lib.getDocument({ data: f.data.slice(0), ...PDF_OPTS }).promise;
+    })();
+    PDF.docs.set(fid, p); p.catch(() => PDF.docs.delete(fid));
+  }
+  return p;
+}
+function ensureBg(pg, px, nocache) {
+  px = Math.min(Math.ceil(px), 2800);
+  const c = PDF.cache.get(pg.id);
+  if (c && c.width >= px * .9) return Promise.resolve(c);
+  const j = PDF.jobs.get(pg.id);
+  if (!nocache && j && j.px >= px * .9) return j.p;
+  const p = (async () => {
+    const doc = await pdfDoc(pg.bg.f), page = await doc.getPage(pg.bg.n);
+    const vp = page.getViewport({ scale: px / page.getViewport({ scale: 1 }).width });
+    const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: ctx, canvas: cv, viewport: vp }).promise;
+    if (!nocache) {
+      const old = PDF.cache.get(pg.id); PDF.cache.delete(pg.id); if (old) old.width = old.height = 0;
+      PDF.cache.set(pg.id, cv);
+      while (PDF.cache.size > 5) { const k = PDF.cache.keys().next().value; PDF.cache.get(k).width = 0; PDF.cache.delete(k); }
+    }
+    return cv;
+  })();
+  if (!nocache) { const job = { px, p }; PDF.jobs.set(pg.id, job); const done = () => { if (PDF.jobs.get(pg.id) === job) PDF.jobs.delete(pg.id); }; p.then(done, done); }
+  return p;
+}
+async function pageCanvasA(pg, wpx) {
+  await loadImgs(pg);
+  const bg = pg.bg ? await ensureBg(pg, wpx, true).catch(() => null) : null;
+  return pageCanvas(pg, wpx, bg);
+}
+async function importPDF(folder) {
+  const f = await pickFile('.pdf,application/pdf'); if (!f) return;
+  toast('Открываю PDF…', null, null, 120000);
+  try {
+    const buf = await f.arrayBuffer(), lib = await pdfLib();
+    const doc = await lib.getDocument({ data: buf.slice(0), ...PDF_OPTS }).promise;
+    const fid = uid(), id = uid(), pages = [], now = Date.now();
+    for (let i = 1; i <= doc.numPages; i++) {
+      const vp = (await doc.getPage(i)).getViewport({ scale: 1 });
+      pages.push({ id: uid(), nb: id, o: vp.width > vp.height ? 'l' : 'p', tpl: 'blank', paper: 'white', items: [], sz: [1000, Math.round(1000 * vp.height / vp.width)], bg: { f: fid, n: i } });
+      if (i % 25 === 0) toast('Страница ' + i + ' из ' + doc.numPages, null, null, 120000);
+    }
+    PDF.docs.set(fid, Promise.resolve(doc));
+    await DB.put('files', { id: fid, name: f.name, type: 'pdf', data: buf });
+    await DB.tx('pages', 'readwrite', s => { pages.forEach(p => s.put(p)); });
+    const nb = { id, title: f.name.replace(/\.pdf$/i, '').slice(0, 80) || 'PDF', folder, cover: COVERS[1], o: pages[0].o, tpl: 'blank', paper: 'white', pageIds: pages.map(p => p.id), created: now, updated: now, fav: false, trashed: 0, last: 0, files: [fid] };
+    nb.thumb = (await pageCanvasA(pages[0], 300)).toDataURL('image/jpeg', .72);
+    await DB.put('notebooks', nb); S.notebooks.push(nb);
+    if (TOAST) TOAST.remove();
+    openEditor(nb);
+  } catch (e) {
+    toast('Не удалось открыть PDF: ' + (e && e.name === 'PasswordException' ? 'файл защищён паролем' : (e && e.message || e)), null, null, 6000);
+  }
+}
+async function dropFiles(ids, exceptNb) {
+  for (const fid of ids || []) if (!S.notebooks.some(n => n.id !== exceptNb && (n.files || []).includes(fid))) { await DB.del('files', fid); PDF.docs.delete(fid); }
+}
+function buf2b64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function b642buf(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+
+/* ---------- board: one very large sheet ---------- */
+const BOARD = 20000;
+async function newBoard(folder) {
+  const title = await askText('Новая доска', '', 'Создать'); if (!title) return;
+  const id = uid(), now = Date.now(), pg = { id: uid(), nb: id, o: 'p', tpl: 'dots', paper: 'white', items: [], sz: [BOARD, BOARD], inf: 1 };
+  const nb = { id, title, folder, cover: COVERS[4], o: 'l', tpl: 'dots', paper: 'white', pageIds: [pg.id], created: now, updated: now, fav: false, trashed: 0, last: 0, board: 1 };
+  nb.thumb = pageCanvas(pg, 300).toDataURL('image/jpeg', .72);
+  await DB.put('pages', pg); await DB.put('notebooks', nb); S.notebooks.push(nb);
+  openEditor(nb);
+}
+
+/* ---------- recall tape ---------- */
+function toggleTape(p) {
+  const its = E.page.items, m = 6 / E.view.s;
+  for (let i = its.length - 1; i >= 0; i--) {
+    const it = its[i]; if (it.tool !== 'tape') continue;
+    const d = dense(it); let hit = false;
+    for (let j = 0; j < d.length && !hit; j += 3) { const r = d[j + 2] + m; hit = (d[j] - p.x) ** 2 + (d[j + 1] - p.y) ** 2 <= r * r; }
+    if (!hit) continue;
+    const n = { ...it, open: it.open ? 0 : 1 }; calcBB(n);
+    commit(its.map(x => x === it ? n : x)); render(); return true;
+  }
+  return false;
+}
+function setTapes(open) {
+  if (!E.page.items.some(i => i.tool === 'tape')) return toast('На этой странице нет лент');
+  commit(E.page.items.map(i => i.tool === 'tape' ? calcBB({ ...i, open }) : i)); render();
+}
+
+/* ---------- audio notes ---------- */
+const REC = { mr: null, t0: 0, tick: 0, audio: null, playing: null };
+const fmtDur = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+async function recStart() {
+  if (REC.mr) return;
+  if (!navigator.mediaDevices || !window.MediaRecorder) return toast('Запись звука в этом браузере недоступна');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { return toast('Нет доступа к микрофону. Разрешите его в настройках Safari для этого сайта.', null, null, 6000); }
+  const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const mr = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), chunks = [], nb = E.nb;
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop());
+    const dur = (Date.now() - REC.t0) / 1000; clearInterval(REC.tick); REC.mr = null;
+    try {
+      const blob = new Blob(chunks, { type: mr.mimeType || mime || 'audio/mp4' }), id = REC.id;
+      if (!blob.size) throw new Error('пустая запись');
+      await DB.put('files', { id, type: 'audio', mime: blob.type, data: await blob.arrayBuffer() });
+      nb.recs = [...(nb.recs || []), { id, date: REC.t0, dur: Math.round(dur) }]; nb.files = [...(nb.files || []), id];
+      await DB.put('notebooks', nb);
+      toast('Запись сохранена, ' + fmtDur(dur));
+    } catch (e) { toast('Не удалось сохранить запись: ' + (e && e.message || e)); }
+    recUI();
+  };
+  REC.mr = mr; REC.t0 = Date.now(); REC.id = uid(); REC.nb = nb.id; mr.start(1000);
+  REC.tick = setInterval(recUI, 1000); recUI();
+}
+function recStop() { if (REC.mr && REC.mr.state !== 'inactive') REC.mr.stop(); }
+function recUI() {
+  if (E.bMic) E.bMic.classList.toggle('rec', !!REC.mr);
+  if (REC.draw) REC.draw();
+}
+function stopPlay() { if (REC.audio) { REC.audio.pause(); URL.revokeObjectURL(REC.audio.src); REC.audio = null; } REC.playing = null; }
+async function playRec(r, t) {
+  if (t != null && REC.playing === r.id && REC.audio) { REC.audio.currentTime = t; return; }
+  const same = REC.playing === r.id; stopPlay(); if (same && t == null) return recUI();
+  const f = await DB.get('files', r.id); if (!f) return toast('Файл записи не найден');
+  const a = new Audio(URL.createObjectURL(new Blob([f.data], { type: f.mime })));
+  a.onended = () => { stopPlay(); recUI(); };
+  if (t) a.addEventListener('loadedmetadata', () => { try { a.currentTime = t; } catch (_) {} }, { once: true });
+  if (t != null) toast('Запись с ' + fmtDur(t), 'Стоп', () => { stopPlay(); recUI(); }, 10000);
+  REC.audio = a; REC.playing = r.id; a.play().catch(() => { stopPlay(); recUI(); toast('Не удалось воспроизвести запись'); }); recUI();
+}
+function audioPop(anchor) {
+  const box = h('div', { class: 'pp recs' });
+  const draw = () => {
+    const recs = E.nb ? (E.nb.recs || []) : [], on = !!REC.mr;
+    box.replaceChildren(
+      h('button', { class: 'btn ' + (on ? 'danger' : 'primary'), onclick: () => on ? recStop() : recStart() }, icon(on ? 'stop' : 'mic'), on ? 'Остановить, ' + fmtDur((Date.now() - REC.t0) / 1000) : 'Начать запись'),
+      recs.length ? h('div', { class: 'flist' }, recs.slice().reverse().map(r => h('div', { class: 'rrow' },
+        ib(REC.playing === r.id ? 'pause' : 'play', 'Слушать', () => playRec(r)),
+        h('span', null, new Date(r.date).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), h('small', null, fmtDur(r.dur))),
+        ib('share', 'Сохранить в файл', async () => { const f = await DB.get('files', r.id); if (f) offerFile(new Blob([f.data], { type: f.mime }), safeName(E.nb.title) + ' ' + new Date(r.date).toISOString().slice(0, 10) + (/mp4/.test(f.mime) ? '.m4a' : '.webm'), 'Запись готова'); }),
+        ib('trash', 'Удалить запись', async () => {
+          if (REC.playing === r.id) stopPlay();
+          E.nb.recs = E.nb.recs.filter(x => x !== r); E.nb.files = (E.nb.files || []).filter(x => x !== r.id);
+          await DB.put('notebooks', E.nb); await dropFiles([r.id]); draw();
+        }))))
+        : h('p', { style: { margin: 0, color: 'var(--mute)', fontSize: '13.5px', maxWidth: '260px' } }, 'Пишите прямо во время записи. Потом выберите написанное лассо и нажмите значок воспроизведения: запись начнётся с того момента.'));
+  };
+  REC.draw = draw; draw();
+  popover(anchor, box, () => { REC.draw = null; });
+}
+
+/* ---------- pomodoro ---------- */
+const POMO = { on: false, phase: 'work', left: 25 * 60, end: 0, done: 0, plan: [25, 5], tick: 0, el: null };
+function beep() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext, ac = POMO.ac || (POMO.ac = new AC());
+    [0, .28, .56].forEach(t => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, ac.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + .22);
+      o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .24); });
+  } catch (_) {}
+}
+function pomoTick() {
+  if (POMO.on) {
+    POMO.left = Math.max(0, Math.round((POMO.end - Date.now()) / 1000));
+    if (!POMO.left) {
+      beep();
+      if (POMO.phase === 'work') { POMO.done++; POMO.phase = 'rest'; POMO.left = (POMO.done % 4 === 0 ? POMO.plan[1] * 3 : POMO.plan[1]) * 60; toast('Время отдохнуть', null, null, 5000); }
+      else { POMO.phase = 'work'; POMO.left = POMO.plan[0] * 60; toast('Перерыв закончился, за работу', null, null, 5000); }
+      POMO.end = Date.now() + POMO.left * 1000;
+    }
+  }
+  pomoDraw();
+}
+function pomoDraw() {
+  const el = POMO.el; if (!el || !el.isConnected) return;
+  el.classList.toggle('rest', POMO.phase === 'rest');
+  el.replaceChildren(
+    h('button', { class: 'ptime', title: 'Длительность', onclick: ev => menu(ev.currentTarget, [[25, 5], [50, 10], [15, 3]].map(p => ({ label: p[0] + ' минут работы, ' + p[1] + ' отдыха', check: POMO.plan[0] === p[0], fn: () => { POMO.plan = p; pomoReset(); } }))) },
+      h('small', null, POMO.phase === 'work' ? 'Работа' : 'Отдых'), fmtDur(POMO.left)),
+    ib(POMO.on ? 'pause' : 'play', POMO.on ? 'Пауза' : 'Старт', () => { POMO.on = !POMO.on; if (POMO.on) { POMO.end = Date.now() + POMO.left * 1000; if (POMO.ac && POMO.ac.state === 'suspended') POMO.ac.resume(); else if (!POMO.ac) { try { POMO.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} } } pomoDraw(); }),
+    ib('undo', 'Сбросить', pomoReset),
+    ib('x', 'Скрыть таймер', () => { POMO.show = false; el.remove(); POMO.el = null; }));
+}
+function pomoReset() { POMO.on = false; POMO.phase = 'work'; POMO.left = POMO.plan[0] * 60; pomoDraw(); }
+function pomoShow() {
+  POMO.show = true;
+  if (!POMO.el || !POMO.el.isConnected) { POMO.el = h('div', { class: 'pomo' }); E.stage.append(POMO.el); }
+  if (!POMO.tick) POMO.tick = setInterval(pomoTick, 500);
+  pomoDraw();
+}
+
+/* ---------- flashcards ---------- */
+function saveDecks() { return DB.put('kv', S.decks, 'decks'); }
+function cardsView(redraw) {
+  if (!S.decks.length) return [h('div', { class: 'empty' }, h('h3', null, 'Соберите первую колоду'),
+    'Карточка: вопрос на одной стороне, ответ на другой. Фрагмент конспекта можно превратить в карточку прямо из блокнота: обведите его лассо и нажмите значок карточек.',
+    h('div', null, h('button', { class: 'btn primary', onclick: () => newDeck(redraw) }, icon('plus'), 'Новая колода')))];
+  return [h('div', { class: 'fgrid decks' }, S.decks.map(d => h('button', { class: 'deck', onclick: () => deckDlg(d, redraw) },
+    h('b', null, d.name), h('small', null, plural(d.cards.length, 'карточка', 'карточки', 'карточек')))))];
+}
+async function newDeck(redraw) {
+  const name = await askText('Новая колода', '', 'Создать'); if (!name) return null;
+  const d = { id: uid(), name, cards: [] }; S.decks.push(d); await saveDecks(); if (redraw) redraw(); return d;
+}
+function deckDlg(d, redraw) {
+  const list = h('div', { class: 'flist' });
+  const m = modal({ title: d.name, wide: true, body: list, actions: [
+    { label: 'Удалить колоду', kind: 'ghost', fn: () => { confirmDlg('Удалить колоду «' + d.name + '»?', 'Все её карточки исчезнут.', 'Удалить', true).then(ok => { if (!ok) return; S.decks = S.decks.filter(x => x !== d); saveDecks(); m.close(); redraw(); }); return false; } },
+    { label: 'Добавить карточку', fn: () => { cardDlg(d, null, null, draw); return false; } },
+    { label: 'Учить', kind: 'primary', fn: () => { if (!d.cards.length) { toast('В колоде пока нет карточек'); return false; } study(d); } }] });
+  const draw = () => { redraw();
+    list.replaceChildren(...(d.cards.length ? d.cards.map(c => h('div', { class: 'crow' },
+      h('button', { class: 'cq', onclick: () => cardDlg(d, c, null, draw) }, c.qi ? h('img', { src: c.qi, alt: '' }) : null, h('span', null, c.q || (c.qi ? '' : 'Без вопроса')), h('small', null, c.a)),
+      ib('trash', 'Удалить карточку', () => { d.cards = d.cards.filter(x => x !== c); saveDecks(); draw(); })))
+      : [h('p', { style: { margin: 0, color: 'var(--mute)' } }, 'Карточек пока нет. Добавьте первую.')])); };
+  draw();
+}
+function cardDlg(d, card, img, done) {
+  const q = h('textarea', { class: 'field area', placeholder: 'Вопрос', value: card ? card.q : '' }), a = h('textarea', { class: 'field area', placeholder: 'Ответ', value: card ? card.a : '' });
+  const qi = card ? card.qi : img;
+  let deck = d || S.decks[0] || null; const pick = h('div', { class: 'seg wrap' });
+  const drawPick = () => pick.replaceChildren(...S.decks.map(x => h('button', { class: x === deck ? 'on' : '', onclick: () => { deck = x; drawPick(); } }, x.name)),
+    h('button', { onclick: async () => { const n = await newDeck(); if (n) { deck = n; drawPick(); } } }, '+ Новая'));
+  if (!d) drawPick();
+  modal({ title: card ? 'Карточка' : 'Новая карточка', body: [!d && h('div', { class: 'lbl' }, 'Колода'), !d && pick, qi && h('img', { src: qi, class: 'cimg', alt: '' }), q, a], actions: [
+    { label: 'Отмена', kind: 'ghost' },
+    { label: 'Сохранить', kind: 'primary', fn: () => {
+      if (!deck) { toast('Сначала создайте колоду'); return false; }
+      if (!q.value.trim() && !qi) { toast('Напишите вопрос'); return false; }
+      if (card) { card.q = q.value.trim(); card.a = a.value.trim(); } else { const c = { id: uid(), q: q.value.trim(), a: a.value.trim() }; if (qi) c.qi = qi; deck.cards.push(c); }
+      saveDecks(); if (done) done(); else toast('Карточка добавлена в «' + deck.name + '»'); } }] });
+  (qi ? a : q).focus();
+}
+function study(d) {
+  let queue = d.cards.slice().sort(() => Math.random() - .5), known = 0, flipped = false; const total = queue.length;
+  const body = h('div', { class: 'study' }), m = modal({ title: d.name, wide: true, body });
+  const draw = () => {
+    if (!queue.length) return body.replaceChildren(h('div', { class: 'empty', style: { margin: '30px auto' } }, h('h3', null, 'Колода пройдена'), plural(total, 'карточка', 'карточки', 'карточек') + ' повторено.',
+      h('div', null, h('button', { class: 'btn primary', onclick: () => m.close() }, 'Готово'))));
+    const c = queue[0];
+    body.replaceChildren(
+      h('small', { class: 'prog' }, 'Осталось: ' + queue.length + ', знаю: ' + known),
+      h('button', { class: 'card' + (flipped ? ' back' : ''), onclick: () => { flipped = !flipped; draw(); } },
+        !flipped && c.qi ? h('img', { src: c.qi, alt: '' }) : null, h('span', null, flipped ? (c.a || 'Ответ не записан') : c.q),
+        h('small', null, flipped ? 'Ответ' : 'Нажмите, чтобы увидеть ответ')),
+      h('div', { class: 'modal-actions', style: { justifyContent: 'center' } },
+        h('button', { class: 'btn', onclick: () => { queue.push(queue.shift()); flipped = false; draw(); } }, 'Повторить позже'),
+        h('button', { class: 'btn primary', onclick: () => { queue.shift(); known++; flipped = false; draw(); } }, 'Знаю')));
+  };
+  draw();
+}
+function selToCard() {
+  const s = E.sel, pad = 14, w = s.bb[2] - s.bb[0] + pad * 2, hh = s.bb[3] - s.bb[1] + pad * 2, k = Math.min(2, 900 / Math.max(w, hh));
+  const cv = h('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(hh * k);
+  const c = cv.getContext('2d'), P = PAPERS[E.page.paper] || PAPERS.white;
+  c.fillStyle = E.page.bg ? '#fff' : P.bg; c.fillRect(0, 0, cv.width, cv.height);
+  c.scale(k, k); c.translate(pad - s.bb[0], pad - s.bb[1]);
+  for (const it of E.page.items) if (s.ids.has(it.id)) drawItem(c, it, P.dark);
+  cardDlg(null, null, cv.toDataURL('image/jpeg', .85));
+}
+
+/* ---------- audio linked to what was written ---------- */
+function stamp(it) { if (REC.mr && E.nb && REC.nb === E.nb.id) it.a = [REC.id, Date.now() - REC.t0]; return it; }
+function selRec() {
+  if (!E.sel || !E.nb.recs) return null; let best = null;
+  for (const it of E.page.items) if (E.sel.ids.has(it.id) && it.a) {
+    const r = E.nb.recs.find(x => x.id === it.a[0]);
+    if (r && (!best || it.a[1] < best.ms)) best = { r, ms: it.a[1] };
+  }
+  return best && { r: best.r, t: Math.max(0, best.ms / 1000 - 2) };
+}
+
+/* ---------- links and outline ---------- */
+function selLn() { if (!E.sel) return null; const it = E.page.items.find(i => E.sel.ids.has(i.id) && i.ln); return it ? it.ln : null; }
+function followLink(ln) {
+  if (ln.u) { window.open(ln.u, '_blank', 'noopener'); return; }
+  const i = E.nb.pageIds.indexOf(ln.p);
+  if (i < 0) return toast('Страница, на которую ведёт ссылка, удалена');
+  goPage(i);
+}
+function linkDlg() {
+  const cur = selLn(), ids = E.sel.ids, n = E.nb.pageIds.length;
+  let mode = cur && cur.u ? 'u' : 'p';
+  const pageInp = h('input', { class: 'field', type: 'number', min: 1, max: n, inputmode: 'numeric', value: cur && cur.p ? Math.max(1, E.nb.pageIds.indexOf(cur.p) + 1) : Math.min(n, E.idx + 2) });
+  const urlInp = h('input', { class: 'field', type: 'url', placeholder: 'https://', value: cur && cur.u ? cur.u : '' });
+  const seg = h('div', { class: 'seg' }), slot = h('div');
+  const draw = () => {
+    seg.replaceChildren(...[['p', 'На страницу'], ['u', 'Веб-адрес']].map(([k, l]) => h('button', { class: mode === k ? 'on' : '', onclick: () => { mode = k; draw(); } }, l)));
+    slot.replaceChildren(mode === 'p' ? h('div', null, pageInp, h('small', { style: { color: 'var(--mute)' } }, 'Номер страницы от 1 до ' + n)) : urlInp);
+  };
+  draw();
+  const apply = ln => { commit(E.page.items.map(i => { if (!ids.has(i.id)) return i; const c = { ...i }; if (ln) c.ln = ln; else delete c.ln; return calcBB(c); })); setSel(ids); };
+  modal({ title: 'Ссылка', body: [seg, slot, h('p', null, 'Перейти по ссылке: коснитесь объекта пальцем, если пишете только пером, или выберите его лассо и нажмите стрелку.')], actions: [
+    cur && { label: 'Убрать ссылку', kind: 'ghost', fn: () => apply(null) },
+    { label: 'Отмена', kind: 'ghost' },
+    { label: 'Сохранить', kind: 'primary', fn: () => {
+      if (mode === 'p') { const k = Math.round(+pageInp.value); if (!(k >= 1 && k <= n)) { toast('Такой страницы нет'); return false; } apply({ p: E.nb.pageIds[k - 1] }); }
+      else { let u = urlInp.value.trim(); if (!u) { toast('Введите адрес'); return false; } if (!/^[a-z]+:/i.test(u)) u = 'https://' + u; if (!/^(https?|mailto):/i.test(u)) { toast('Подходят адреса http, https и mailto'); return false; } apply({ u }); } } }].filter(Boolean) });
+}
+PDF.links = new Map();
+function pdfLinks(pg) {
+  let p = PDF.links.get(pg.id);
+  if (!p) {
+    p = (async () => {
+      const doc = await pdfDoc(pg.bg.f), page = await doc.getPage(pg.bg.n);
+      const vp = page.getViewport({ scale: pg.sz[0] / page.getViewport({ scale: 1 }).width });
+      return (await page.getAnnotations()).filter(a => a.subtype === 'Link' && (a.url || a.dest)).map(a => {
+        const m = vp.transform, q = a.rect, r = [m[0] * q[0] + m[2] * q[1] + m[4], m[1] * q[0] + m[3] * q[1] + m[5], m[0] * q[2] + m[2] * q[3] + m[4], m[1] * q[2] + m[3] * q[3] + m[5]];
+        return { x0: Math.min(r[0], r[2]), y0: Math.min(r[1], r[3]), x1: Math.max(r[0], r[2]), y1: Math.max(r[1], r[3]), url: a.url, dest: a.dest };
+      });
+    })();
+    PDF.links.set(pg.id, p); p.catch(() => PDF.links.delete(pg.id));
+  }
+  return p;
+}
+/* A plain tap on the page: follow a link on an object, or a link that came with the PDF. */
+async function tapAt(p, pdfOnly) {
+  const pg = E.page, nb = E.nb;
+  if (!pdfOnly) for (let i = pg.items.length - 1; i >= 0; i--) {
+    const it = pg.items[i], b = it.bb;
+    if (it.ln && p.x >= b[0] - 6 && p.x <= b[2] + 6 && p.y >= b[1] - 6 && p.y <= b[3] + 6) return followLink(it.ln);
+  }
+  if (!pg.bg) return;
+  try {
+    const l = (await pdfLinks(pg)).find(l => p.x >= l.x0 && p.x <= l.x1 && p.y >= l.y0 && p.y <= l.y1);
+    if (!l || E.nb !== nb || E.page !== pg) return;
+    if (l.url) { if (/^(https?|mailto):/i.test(l.url)) window.open(l.url, '_blank', 'noopener'); return; }
+    const doc = await pdfDoc(pg.bg.f); let d = l.dest;
+    if (typeof d === 'string') d = await doc.getDestination(d);
+    if (!d) return;
+    const n = (typeof d[0] === 'object' ? await doc.getPageIndex(d[0]) : d[0]) + 1;
+    const i = nb.pageIds.findIndex(id => { const q = E.pmap.get(id); return q && q.bg && q.bg.f === pg.bg.f && q.bg.n === n; });
+    if (i >= 0 && E.nb === nb) goPage(i);
+  } catch (_) {}
+}
+function outlineDlg() {
+  commitText();
+  const list = h('div', { class: 'flist' });
+  const m = modal({ title: 'Оглавление', body: list, actions: [
+    { label: 'Добавить эту страницу', fn: () => { askText('Название раздела', 'Страница ' + (E.idx + 1), 'Добавить').then(t => { if (t) { E.nb.outline = [...(E.nb.outline || []), { id: uid(), t, p: E.page.id }]; E.nbDirty = true; schedSave(); } outlineDlg(); }); } },
+    { label: 'Готово', kind: 'primary' }] });
+  const draw = () => {
+    const rows = (E.nb.outline || []).map(o => ({ o, i: E.nb.pageIds.indexOf(o.p) })).filter(x => x.i >= 0).sort((a, b) => a.i - b.i);
+    list.replaceChildren(...(rows.length ? rows.map(({ o, i }) => h('div', { class: 'rrow' },
+      h('button', { class: 'mi', style: { flex: 1, minWidth: 0 }, onclick: () => { m.close(); goPage(i); } }, h('span', null, o.t), h('small', { style: { color: 'var(--mute)' } }, 'стр. ' + (i + 1))),
+      ib('trash', 'Убрать из оглавления', () => { E.nb.outline = E.nb.outline.filter(x => x !== o); E.nbDirty = true; schedSave(); draw(); })))
+      : [h('p', null, 'Оглавление пустое. Откройте нужную страницу и добавьте её сюда, чтобы потом переходить к ней в одно касание.')]));
+  };
+  draw();
+}
+
+/* ---------- library ---------- */
+const live = () => S.notebooks.filter(n => !n.trashed);
+const kids = id => S.folders.filter(f => (f.parent || null) === id).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+const folderById = id => S.folders.find(f => f.id === id);
+function showLibrary() {
+  closePop();
+  if (!['all', 'fav', 'trash', 'cards'].includes(S.view) && !folderById(S.view)) S.view = 'all';
+  const app = document.getElementById('app');
+  const side = h('div', { class: 'side' }), main = h('div', { class: 'main' });
+  const lib = h('div', { class: 'lib' }, side, h('div', { class: 'scrim', onclick: () => lib.classList.remove('nav-open') }), main);
+  const go = v => { S.view = v; S.q = ''; lib.classList.remove('nav-open'); drawSide(); drawMain(); };
+  function drawSide() {
+    const ni = (v, ic, label, n) => h('button', { class: 'ni' + (S.view === v ? ' on' : ''), onclick: () => go(v) }, icon(ic), h('span', null, label), h('small', null, n || ''));
+    const tree = (parent, depth) => kids(parent).flatMap(f => {
+      const ch = kids(f.id), n = live().filter(x => x.folder === f.id).length;
+      return [h('button', { class: 'ni' + (S.view === f.id ? ' on' : ''), style: { paddingLeft: 10 + depth * 16 + 'px' }, onclick: () => go(f.id) },
+        h('i', { class: 'tw' + (f.open ? ' open' : ''), onclick: ev => { if (!ch.length) return; ev.stopPropagation(); f.open = !f.open; DB.put('folders', f); drawSide(); } }, ch.length ? icon('chev') : null),
+        h('i', { class: 'dotc', style: { background: f.color || COVERS[7] } }), h('span', null, f.name), h('small', null, n || '')),
+      ...(f.open ? tree(f.id, depth + 1) : [])];
+    });
+    side.replaceChildren(
+      h('div', { class: 'brand' }, h('i', null, icon('pen')), 'Грифель'),
+      h('div', { class: 'nav' },
+        ni('all', 'book', 'Все блокноты', live().length), ni('fav', 'star', 'Избранное', live().filter(n => n.fav).length), ni('cards', 'cards', 'Карточки', S.decks.reduce((n, d) => n + d.cards.length, 0)),
+        h('div', { class: 'navh' }, 'Папки', ib('plus', 'Новая папка', () => newFolder(null))),
+        tree(null, 0),
+        h('div', { class: 'sep' }), ni('trash', 'trash', 'Корзина', S.notebooks.filter(n => n.trashed).length)),
+      h('button', { class: 'ni', onclick: settingsDlg }, icon('gear'), h('span', null, 'Настройки')));
+  }
+  function sorted(list) {
+    const s = S.settings.sort;
+    return list.sort((a, b) => s === 'title' ? a.title.localeCompare(b.title, 'ru') : s === 'created' ? b.created - a.created : b.updated - a.updated);
+  }
+  function drawMain() {
+    if (S.view === 'cards') return main.replaceChildren(
+      h('div', { class: 'top' }, ib('menu', 'Меню', () => lib.classList.add('nav-open'), 'menu-btn'), h('h1', null, 'Карточки'),
+        h('button', { class: 'btn primary', onclick: () => newDeck(refresh) }, icon('plus'), 'Колода')),
+      h('div', { class: 'scroll' }, cardsView(refresh)));
+    const v = S.view, f = folderById(v), q = S.q.trim().toLowerCase();
+    let list = v === 'trash' ? S.notebooks.filter(n => n.trashed) : live();
+    if (q) list = list.filter(n => n.title.toLowerCase().includes(q));
+    else if (v === 'fav') list = list.filter(n => n.fav);
+    else if (f) list = list.filter(n => n.folder === f.id);
+    sorted(list);
+    const subs = f && !q ? kids(f.id) : [];
+    const title = q ? 'Поиск' : v === 'all' ? 'Все блокноты' : v === 'fav' ? 'Избранное' : v === 'trash' ? 'Корзина' : f.name;
+    const sInp = h('input', { type: 'search', placeholder: 'Поиск по названию', value: S.q, 'aria-label': 'Поиск', oninput: ev => { S.q = ev.target.value; drawBody(); } });
+    const body = h('div', { class: 'scroll' });
+    function drawBody() { drawMainBody(); }
+    main.replaceChildren(
+      h('div', { class: 'top' },
+        ib('menu', 'Меню', () => lib.classList.add('nav-open'), 'menu-btn'),
+        h('h1', null, title),
+        h('div', { class: 'search' }, icon('search'), sInp),
+        ib('sort', 'Сортировка', ev => menu(ev.currentTarget, [['updated', 'Сначала недавние'], ['created', 'По дате создания'], ['title', 'По названию']].map(([k, l]) => ({ label: l, check: S.settings.sort === k, fn: () => { S.settings.sort = k; saveSettings(); drawMain(); } })))),
+        f && ib('more', 'Действия с папкой', ev => folderMenu(ev.currentTarget, f)),
+        v === 'trash' ? (list.length ? h('button', { class: 'btn', onclick: emptyTrash }, 'Очистить корзину') : null)
+          : h('button', { class: 'btn primary', onclick: ev => menu(ev.currentTarget, [
+            { label: 'Блокнот', icon: 'book', fn: () => newNotebook(f ? f.id : null) },
+            { label: 'Доска', icon: 'board', fn: () => newBoard(f ? f.id : null) },
+            { label: 'Импорт PDF', icon: 'paper', fn: () => importPDF(f ? f.id : null) }]) }, icon('plus'), 'Создать')),
+      ...[installBanner(), body].filter(Boolean));
+    function drawMainBody() {
+      const q2 = S.q.trim().toLowerCase();
+      if (q2 !== q) return drawMain2();
+      const out = [];
+      if (subs.length) out.push(h('div', { class: 'fgrid' }, subs.map(sf => h('button', { class: 'ftile', onclick: () => { f.open = true; DB.put('folders', f); go(sf.id); } },
+        h('i', { class: 'dotc', style: { background: sf.color || COVERS[7], width: '14px', height: '14px', borderRadius: '4px', flex: 'none' } }), h('span', null, sf.name), icon('chev')))));
+      if (list.length) out.push(h('div', { class: 'grid' }, list.map(nbCard)));
+      else if (!subs.length) out.push(emptyState(v, q, f));
+      body.replaceChildren(...out);
+    }
+    function drawMain2() { const pos = sInp.selectionStart; drawMain(); const n = main.querySelector('.search input'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (_) {} }
+    drawMainBody();
+  }
+  function emptyState(v, q, f) {
+    if (q) return h('div', { class: 'empty' }, h('h3', null, 'Ничего не найдено'), 'Блокнотов с таким названием нет.');
+    if (v === 'trash') return h('div', { class: 'empty' }, h('h3', null, 'Корзина пуста'), 'Удалённые блокноты лежат здесь, пока вы не очистите корзину.');
+    if (v === 'fav') return h('div', { class: 'empty' }, h('h3', null, 'Пока нет избранных'), 'Отметьте блокнот звёздочкой в его меню, и он появится здесь.');
+    return h('div', { class: 'empty' }, h('h3', null, f ? 'В этой папке пусто' : 'Создайте первый блокнот'),
+      'Пишите пером или пальцем, выбирайте бумагу в клетку или линейку, всё хранится на этом устройстве.',
+      h('div', null, h('button', { class: 'btn primary', onclick: () => newNotebook(f ? f.id : null) }, icon('plus'), 'Новый блокнот')));
+  }
+  function nbCard(nb) {
+    const trashed = !!nb.trashed;
+    return h('div', { class: 'nb' },
+      h('button', { class: 'cover' + (nb.o === 'l' ? ' land' : ''), style: { '--c': nb.cover, display: 'block', width: '100%' }, 'aria-label': 'Открыть ' + nb.title,
+        onclick: () => trashed ? toast('Блокнот в корзине', 'Восстановить', () => restoreNb(nb)) : openEditor(nb) },
+        nb.thumb ? h('img', { src: nb.thumb, alt: '' }) : null, nb.fav && !trashed ? h('span', { class: 'fav' }, icon('star')) : null),
+      h('div', { class: 'meta' }, h('div', null, h('b', null, nb.title), h('small', null, (nb.board ? 'Доска' : plural(nb.pageIds.length, 'страница', 'страницы', 'страниц')) + ', ' + fmtDate(nb.updated))),
+        ib('more', 'Действия с блокнотом', ev => nbMenu(ev.currentTarget, nb))));
+  }
+  function nbMenu(el, nb) {
+    if (nb.trashed) return menu(el, [{ label: 'Восстановить', icon: 'undo', fn: () => restoreNb(nb) }, { label: 'Удалить навсегда', icon: 'trash', danger: true, fn: () => purgeNb(nb) }]);
+    menu(el, [
+      { label: 'Переименовать', icon: 'pen', fn: async () => { const t = await askText('Название блокнота', nb.title); if (t) { nb.title = t; await DB.put('notebooks', nb); drawMain(); } } },
+      { label: nb.fav ? 'Убрать из избранного' : 'В избранное', icon: 'star', fn: async () => { nb.fav = !nb.fav; await DB.put('notebooks', nb); refresh(); } },
+      { label: 'Обложка', icon: 'drop', fn: () => coverDlg(nb) },
+      { label: 'Переместить в папку', icon: 'move', fn: () => moveDlg(nb) },
+      { label: 'Дублировать', icon: 'dup', fn: () => dupNb(nb) },
+      { label: 'Экспорт в PDF', icon: 'share', fn: async () => { const ps = await DB.byNb(nb.id); exportPDF(nb, new Map(ps.map(p => [p.id, p]))); } },
+      '-',
+      { label: 'В корзину', icon: 'trash', danger: true, fn: async () => { nb.trashed = Date.now(); await DB.put('notebooks', nb); refresh(); toast('Блокнот в корзине', 'Вернуть', () => restoreNb(nb)); } }]);
+  }
+  const refresh = () => { drawSide(); drawMain(); };
+  async function restoreNb(nb) { nb.trashed = 0; if (nb.folder && !folderById(nb.folder)) nb.folder = null; await DB.put('notebooks', nb); refresh(); }
+  async function purgeNb(nb, silent) {
+    if (!silent && !await confirmDlg('Удалить «' + nb.title + '» навсегда?', 'Блокнот и все его страницы исчезнут без возможности восстановления.', 'Удалить', true)) return;
+    for (const p of await DB.byNb(nb.id)) await DB.del('pages', p.id);
+    await DB.del('notebooks', nb.id); S.notebooks = S.notebooks.filter(n => n !== nb); await dropFiles(nb.files);
+    if (!silent) refresh();
+  }
+  async function emptyTrash() {
+    const t = S.notebooks.filter(n => n.trashed);
+    if (!await confirmDlg('Очистить корзину?', plural(t.length, 'блокнот', 'блокнота', 'блокнотов') + ' будет удалено без возможности восстановления.', 'Очистить', true)) return;
+    for (const nb of t) await purgeNb(nb, true);
+    refresh();
+  }
+  async function dupNb(nb) {
+    const ps = await DB.byNb(nb.id), map = new Map(ps.map(p => [p.id, p])), id = uid(), ids = [];
+    const idm = new Map(nb.pageIds.filter(x => map.has(x)).map(x => [x, uid()]));
+    for (const [old, nw] of idm) { const p = map.get(old); ids.push(nw); await DB.put('pages', { ...p, id: nw, nb: id, items: p.items.map(i => i.ln && i.ln.p ? { ...i, ln: { p: idm.get(i.ln.p) || i.ln.p } } : i) }); }
+    const c = { ...nb, id, title: nb.title + ' (копия)', outline: (nb.outline || []).map(o => ({ ...o, id: uid(), p: idm.get(o.p) || o.p })), pageIds: ids, created: Date.now(), updated: Date.now(), fav: false };
+    await DB.put('notebooks', c); S.notebooks.push(c); refresh();
+  }
+  function coverDlg(nb) {
+    let cur = nb.cover; const row = h('div', { class: 'covers' });
+    const draw = () => row.replaceChildren(...COVERS.map(c => h('button', { class: 'sw' + (c === cur ? ' on' : ''), style: { background: c }, 'aria-label': c, onclick: () => { cur = c; draw(); } })));
+    draw();
+    modal({ title: 'Цвет обложки', body: row, actions: [{ label: 'Отмена', kind: 'ghost' }, { label: 'Сохранить', kind: 'primary', fn: () => { nb.cover = cur; DB.put('notebooks', nb).then(drawMain); } }] });
+  }
+  function folderList(onPick, cur, skip) {
+    const rows = [h('button', { class: 'mi', onclick: () => onPick(null) }, icon('book'), h('span', null, 'Без папки'), cur === null && icon('check'))];
+    const walk = (p, d) => kids(p).forEach(f => { if (f.id === skip) return;
+      rows.push(h('button', { class: 'mi', style: { paddingLeft: 12 + d * 18 + 'px' }, onclick: () => onPick(f.id) }, icon('folder'), h('span', null, f.name), cur === f.id && icon('check'))); walk(f.id, d + 1); });
+    walk(null, 0);
+    return h('div', { class: 'flist' }, rows);
+  }
+  function moveDlg(nb) {
+    const m = modal({ title: 'Переместить «' + nb.title + '»', body: folderList(async id => { nb.folder = id; await DB.put('notebooks', nb); m.close(); refresh(); }, nb.folder || null), actions: [{ label: 'Отмена', kind: 'ghost' }] });
+  }
+  async function newFolder(parent) {
+    const name = await askText('Новая папка', '', 'Создать'); if (!name) return;
+    const f = { id: uid(), name, parent, color: COVERS[S.folders.length % COVERS.length], open: false };
+    await DB.put('folders', f); S.folders.push(f);
+    const p = folderById(parent); if (p) { p.open = true; await DB.put('folders', p); }
+    refresh();
+  }
+  function folderMenu(el, f) {
+    menu(el, [
+      { label: 'Переименовать', icon: 'pen', fn: async () => { const t = await askText('Название папки', f.name); if (t) { f.name = t; await DB.put('folders', f); refresh(); } } },
+      { label: 'Новая вложенная папка', icon: 'folder', fn: () => newFolder(f.id) },
+      { label: 'Цвет', icon: 'drop', fn: () => { let cur = f.color; const row = h('div', { class: 'covers' });
+        const draw = () => row.replaceChildren(...COVERS.map(c => h('button', { class: 'sw' + (c === cur ? ' on' : ''), style: { background: c }, 'aria-label': c, onclick: () => { cur = c; draw(); } }))); draw();
+        modal({ title: 'Цвет папки', body: row, actions: [{ label: 'Отмена', kind: 'ghost' }, { label: 'Сохранить', kind: 'primary', fn: () => { f.color = cur; DB.put('folders', f).then(refresh); } }] }); } },
+      { label: 'Переместить', icon: 'move', fn: () => { const bad = new Set([f.id]); let grew = true;
+        while (grew) { grew = false; for (const x of S.folders) if (bad.has(x.parent) && !bad.has(x.id)) { bad.add(x.id); grew = true; } }
+        const rows = [h('button', { class: 'mi', onclick: () => pick(null) }, icon('book'), h('span', null, 'На верхний уровень'))];
+        const walk = (p, d) => kids(p).forEach(x => { if (bad.has(x.id)) return; rows.push(h('button', { class: 'mi', style: { paddingLeft: 12 + d * 18 + 'px' }, onclick: () => pick(x.id) }, icon('folder'), h('span', null, x.name))); walk(x.id, d + 1); });
+        walk(null, 0);
+        const m = modal({ title: 'Переместить папку', body: h('div', { class: 'flist' }, rows), actions: [{ label: 'Отмена', kind: 'ghost' }] });
+        async function pick(id) { f.parent = id; await DB.put('folders', f); m.close(); refresh(); } } },
+      '-',
+      { label: 'Удалить папку', icon: 'trash', danger: true, fn: async () => {
+        if (!await confirmDlg('Удалить папку «' + f.name + '»?', 'Блокноты и вложенные папки не удалятся: они переедут на уровень выше.', 'Удалить', true)) return;
+        const up = f.parent || null;
+        for (const n of S.notebooks) if (n.folder === f.id) { n.folder = up; await DB.put('notebooks', n); }
+        for (const x of S.folders) if (x.parent === f.id) { x.parent = up; await DB.put('folders', x); }
+        await DB.del('folders', f.id); S.folders = S.folders.filter(x => x !== f); S.view = up || 'all'; refresh(); } }]);
+  }
+  function newNotebook(folder) {
+    const st = { tpl: S.settings.lastTpl || 'grid', paper: S.settings.lastPaper || 'white', o: 'p', cover: COVERS[live().length % COVERS.length] };
+    const inp = h('input', { class: 'field', placeholder: 'Название', value: '', maxlength: 80 });
+    const covers = h('div', { class: 'covers' }), ori = h('div', { class: 'seg' });
+    const draw = () => {
+      covers.replaceChildren(...COVERS.map(c => h('button', { class: 'sw' + (c === st.cover ? ' on' : ''), style: { background: c }, 'aria-label': c, onclick: () => { st.cover = c; draw(); } })));
+      ori.replaceChildren(...[['p', 'Книжная'], ['l', 'Альбомная']].map(([k, l]) => h('button', { class: st.o === k ? 'on' : '', onclick: () => { st.o = k; draw(); } }, l)));
+    };
+    draw();
+    modal({ title: 'Новый блокнот', body: [inp, h('div', { class: 'lbl' }, 'Обложка'), covers, h('div', { class: 'lbl' }, 'Ориентация'), ori, ...paperPicker(st)], actions: [
+      { label: 'Отмена', kind: 'ghost' },
+      { label: 'Создать', kind: 'primary', fn: () => { create(); } }] });
+    async function create() {
+      const id = uid(), pg = newPage(id, st.o, st.tpl, st.paper), now = Date.now();
+      const nb = { id, title: inp.value.trim() || 'Блокнот ' + fmtDate(now), folder, cover: st.cover, o: st.o, tpl: st.tpl, paper: st.paper, pageIds: [pg.id], created: now, updated: now, fav: false, trashed: 0, last: 0 };
+      nb.thumb = pageCanvas(pg, 300).toDataURL('image/jpeg', .72);
+      S.settings.lastTpl = st.tpl; S.settings.lastPaper = st.paper; saveSettings();
+      await DB.put('pages', pg); await DB.put('notebooks', nb); S.notebooks.push(nb);
+      openEditor(nb);
+    }
+    inp.focus();
+  }
+  function installBanner() {
+    const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    const ios = /iPad|iPhone/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
+    if (standalone || !ios || S.settings.hintOff) return null;
+    const b = h('div', { class: 'banner' }, icon('share'), h('span', null, 'Чтобы приложение открывалось без интернета, нажмите «Поделиться» в Safari и выберите «На экран Домой».'),
+      ib('x', 'Скрыть подсказку', () => { S.settings.hintOff = true; saveSettings(); b.remove(); }));
+    return b;
+  }
+  function settingsDlg() {
+    const st = S.settings, seg = h('div', { class: 'seg' }), sw = h('button', { class: 'switch' + (st.penOnly ? ' on' : ''), role: 'switch', 'aria-label': 'Писать только пером' });
+    const drawSeg = () => seg.replaceChildren(...[['auto', 'Как в системе'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([k, l]) => h('button', { class: st.theme === k ? 'on' : '', onclick: () => { st.theme = k; saveSettings(); applyTheme(); drawSeg(); } }, l)));
+    drawSeg();
+    sw.onclick = () => { st.penOnly = !st.penOnly; st.penSeen = true; sw.classList.toggle('on', st.penOnly); saveSettings(); };
+    const usage = h('small', null, '');
+    if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => { usage.textContent = 'Занято на устройстве: ' + ((e.usage || 0) / 1048576).toFixed(1) + ' МБ'; }).catch(() => {});
+    modal({ title: 'Настройки', body: [
+      h('div', { class: 'lbl' }, 'Оформление'), seg,
+      h('div', { class: 'row' }, h('span', null, 'Писать только пером', h('small', null, 'Палец двигает страницу. Двумя пальцами: масштаб, касание двумя пальцами отменяет действие.')), sw),
+      h('div', { class: 'lbl' }, 'Резервная копия'),
+      h('div', { class: 'row' }, h('span', null, 'Сохранить все блокноты в файл', h('small', null, 'Делайте копию время от времени: данные хранятся только на этом устройстве.')), h('button', { class: 'btn', onclick: backup }, 'Сохранить')),
+      h('div', { class: 'row' }, h('span', null, 'Восстановить из файла', h('small', null, 'Блокноты из файла добавятся к текущим.')), h('button', { class: 'btn', onclick: restore }, 'Выбрать файл')),
+      h('div', { class: 'row' }, h('span', null, 'Грифель ' + APP_VERSION, usage))],
+      actions: [{ label: 'Готово', kind: 'primary' }] });
+  }
+  async function backup() {
+    toast('Собираю копию…', null, null, 30000);
+    const data = { app: 'grifel', v: 1, date: new Date().toISOString(), folders: S.folders, notebooks: S.notebooks, pages: await DB.all('pages'), decks: S.decks, files: (await DB.all('files')).map(f => ({ ...f, data: buf2b64(f.data) })) };
+    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+    if (TOAST) TOAST.remove();
+    S.settings.lastBackup = Date.now(); saveSettings();
+    offerFile(blob, 'Грифель ' + new Date().toISOString().slice(0, 10) + '.json', 'Резервная копия готова');
+  }
+  async function restore() {
+    const f = await pickFile('.json,application/json'); if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.app !== 'grifel' || !Array.isArray(d.notebooks) || !Array.isArray(d.pages)) throw new Error('это не копия Грифеля');
+      for (const x of d.folders || []) await DB.put('folders', x);
+      for (const x of d.files || []) await DB.put('files', { ...x, data: b642buf(x.data) });
+      for (const dk of d.decks || []) if (!S.decks.some(x => x.id === dk.id)) S.decks.push(dk);
+      await saveDecks();
+      for (const p of d.pages) await DB.put('pages', p);
+      for (const n of d.notebooks) await DB.put('notebooks', n);
+      S.folders = await DB.all('folders'); S.notebooks = await DB.all('notebooks');
+      document.querySelectorAll('.backdrop').forEach(b => b.remove());
+      refresh(); toast('Восстановлено: ' + plural(d.notebooks.length, 'блокнот', 'блокнота', 'блокнотов'));
+    } catch (e) { toast('Не удалось восстановить: ' + (e && e.message || e)); }
+  }
+  drawSide(); drawMain();
+  app.replaceChildren(lib);
+}
+
+/* ---------- boot ---------- */
+function mergeDefaults(d, s) {
+  const o = Array.isArray(d) ? d.slice() : { ...d };
+  if (s && typeof s === 'object') for (const k in s) o[k] = (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) ? mergeDefaults(d[k], s[k]) : s[k];
+  return o;
+}
+async function boot() {
+  try {
+    await DB.open();
+    S.settings = mergeDefaults(DEFAULTS, await DB.get('kv', 'settings'));
+    S.decks = (await DB.get('kv', 'decks')) || [];
+    S.folders = await DB.all('folders'); S.notebooks = await DB.all('notebooks');
+  } catch (e) {
+    document.getElementById('app').replaceChildren(h('div', { class: 'empty' }, h('h3', null, 'Не удалось открыть хранилище'),
+      'Скорее всего, включён режим «Частный доступ». Откройте приложение в обычной вкладке Safari или с экрана «Домой».'));
+    return;
+  }
+  applyTheme(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+  showLibrary();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.addEventListener('message', ev => { if (ev.data === 'updated') toast('Обновление загружено. Оно включится при следующем запуске.', null, null, 6000); });
+  }
+}
+boot();
+</script>
+</body>
+</html>
